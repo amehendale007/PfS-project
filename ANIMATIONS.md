@@ -64,18 +64,21 @@ model passes it exactly.
 
 Tide range is peak-to-peak at The Battery over 15 days, from the equilibrium model.
 
-| Moon | density (g/cm³) | mass vs real | lunar/solar force | tide range (m) | vs rock |
-|---|---|---|---|---|---|
-| iron | 7.87 | 2.36 | 5.12 | 0.863 | 1.93× |
-| **rock (real)** | **3.34** | **1.00** | **2.17** | **0.448** | **1.00×** |
-| **cheese** | **1.10** | **0.33** | **0.72** | **0.242** | **0.54×** |
-| ice | 0.92 | 0.28 | 0.60 | 0.226 | 0.50× |
-| none (massless) | 0.00 | 0.00 | 0.00 | 0.141 | 0.32× |
+| Moon | density (g/cm³) | mass vs real | lunar/solar force | tide range (m) | vs rock | dominant period |
+|---|---|---|---|---|---|---|
+| iron | 7.87 | 2.36 | 5.12 | 0.863 | 1.93× | 12.42 h |
+| **rock (real)** | **3.34** | **1.00** | **2.17** | **0.448** | **1.00×** | **12.42 h** |
+| **cheese** | **1.10** | **0.33** | **0.72** | **0.242** | **0.54×** | **12.00 h** |
+| ice | 0.92 | 0.28 | 0.60 | 0.226 | 0.50× | 12.00 h |
+| none (massless) | 0.00 | 0.00 | 0.00 | 0.141 | 0.32× | 12.00 h |
 
-The dominant period stays at 12.42 h (M2) for every Moon that has any mass at all —
-the period is set by how fast the Earth turns under the Moon, not by how hard the
-Moon pulls. Only the massless case drops to the 12.00 h solar period. The spring-neap
-cycle barely moves either, from 14.77 days to 14.83, because a lighter Moon takes only
+The M2 *constituent* keeps its 12.42 h period whatever the Moon is made of, because
+that period is set by how fast the Earth turns under the Moon and not by how hard the
+Moon pulls. What changes is which constituent wins. Once the lunar/solar force ratio
+drops below 1, the solar S2 tide becomes the largest term and the *dominant* period at
+The Battery flips from 12.42 h to 12.00 h. Cheese is already past that line at 0.72, so
+a cheese Moon would hand the rhythm of the tides over to the Sun. The spring-neap cycle
+itself barely moves, from 14.77 days to 14.83, because a lighter Moon takes only
 slightly longer to go round.
 
 ## Render your own
