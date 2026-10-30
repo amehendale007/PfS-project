@@ -1,0 +1,38 @@
+number,name,description,amplitude_ft,amplitude_m,phase_gmt_deg,phase_local_deg,speed_deg_per_hr
+1,M2,Principal lunar semidiurnal constituent,2.201,0.6709,18.2,233.3,28.984104
+2,S2,Principal solar semidiurnal constituent,0.42,0.1280,42.9,252.9,30.0
+3,N2,Larger lunar elliptic semidiurnal constituent,0.512,0.1561,0.5,218.3,28.43973
+4,K1,Lunar diurnal constituent,0.338,0.1030,178.5,103.3,15.041069
+5,M4,Shallow water overtides of principal lunar constituent,0.079,0.0241,264.1,334.3,57.96821
+6,O1,Lunar diurnal constituent,0.167,0.0509,176.3,106.6,13.943035
+7,M6,Shallow water overtides of principal lunar constituent,0.075,0.0229,150.4,75.6,86.95232
+8,MK3,Shallow water terdiurnal,0.026,0.0079,69.5,209.4,44.025173
+9,S4,Shallow water overtides of principal solar constituent,0.036,0.0110,20.8,80.8,60.0
+10,MN4,Shallow water quarter diurnal constituent,0.036,0.0110,265.9,338.7,57.423832
+11,NU2,Larger lunar evectional constituent,0.085,0.0259,359.7,217.2,28.512583
+12,S6,Shallow water overtides of principal solar constituent,0.003,0.0009,272.0,182.0,90.0
+13,MU2,Variational constituent,0.075,0.0229,10.0,230.2,27.968208
+14,2N2,Lunar elliptical semidiurnal second-order constituent,0.072,0.0219,347.7,208.2,27.895355
+15,OO1,Lunar diurnal,0.01,0.0030,209.5,128.8,16.139101
+16,LAM2,Smaller lunar evectional constituent,0.026,0.0079,10.5,223.2,29.455626
+17,S1,Solar diurnal constituent,0.043,0.0131,132.1,57.1,15.0
+18,M1,Smaller lunar elliptic diurnal constituent,0.013,0.0040,247.4,174.9,14.496694
+19,J1,Smaller lunar elliptic diurnal constituent,0.013,0.0040,196.6,118.6,15.5854435
+20,MM,Lunar monthly constituent,0.0,0.0000,0.0,0.0,0.5443747
+21,SSA,Solar semiannual constituent,0.105,0.0320,55.3,54.9,0.0821373
+22,SA,Solar annual constituent,0.308,0.0939,144.6,144.4,0.0410686
+23,MSF,Lunisolar synodic fortnightly constituent,0.0,0.0000,0.0,0.0,1.0158958
+24,MF,Lunisolar fortnightly constituent,0.0,0.0000,0.0,0.0,1.0980331
+25,RHO,Larger lunar evectional diurnal constituent,0.007,0.0021,143.9,76.5,13.471515
+26,Q1,Larger lunar elliptic diurnal constituent,0.036,0.0110,196.6,129.7,13.398661
+27,T2,Larger solar elliptic constituent,0.039,0.0119,32.4,242.6,29.958933
+28,R2,Smaller solar elliptic constituent,0.007,0.0021,299.9,149.7,30.041067
+29,2Q1,Larger elliptic diurnal,0.013,0.0040,234.6,170.3,12.854286
+30,P1,Solar diurnal constituent,0.108,0.0329,178.8,104.0,14.958931
+31,2SM2,Shallow water semidiurnal constituent,0.007,0.0021,357.9,202.8,31.015896
+32,M3,Lunar terdiurnal constituent,0.033,0.0101,66.1,208.7,43.47616
+33,L2,Smaller lunar elliptic semidiurnal constituent,0.075,0.0229,21.0,233.4,29.528479
+34,2MK3,Shallow water terdiurnal constituent,0.02,0.0061,44.7,190.1,42.92714
+35,K2,Lunisolar semidiurnal constituent,0.118,0.0360,44.5,254.1,30.082138
+36,M8,Shallow water eighth diurnal constituent,0.007,0.0021,332.2,112.6,115.93642
+37,MS4,Shallow water quarter diurnal constituent,0.049,0.0149,258.9,324.0,58.984104
