@@ -5,9 +5,11 @@ the ocean along the 40.7°N parallel that runs through The Battery, with the tid
 exaggerated so it can be seen at all; the red dot is the station being carried
 round by the Earth's spin. The Moon is drawn to scale in size but not in distance.
 
-Run: python3 animate.py                 (rock vs cheese, saves figures/tides.gif)
-     python3 animate.py ice --days 30
+Run: python3 animate.py                 (rock vs cheese, saves figures/tide_cheese.gif)
+     python3 animate.py iron --days 8
      python3 animate.py cheese --show   (watch it live instead of saving)
+
+ANIMATIONS.md shows the rendered results.
 """
 import argparse
 import math
@@ -41,8 +43,11 @@ def panel(ax, system, title, scale, days):
     ocean, = ax.fill([], [], color="#2f7fc1", alpha=0.85, zorder=1, ec="#1b4f78", lw=0.8)
     ax.add_patch(Circle((0, 0), 1.0, fc="#3c6e3c", ec="#2b4f2b", lw=0.8, zorder=2))
 
-    moon = Circle((0, 0), MOON_DRAW_RADIUS, fc=system.moon.color, ec="#4a4a4a",
-                  lw=0.8, zorder=3)
+    weightless = system.moon.mass == 0
+    moon = Circle((0, 0), MOON_DRAW_RADIUS, lw=0.9, zorder=3,
+                  fc="none" if weightless else system.moon.color,
+                  ec=system.moon.color if weightless else "#4a4a4a",
+                  ls=":" if weightless else "-")
     ax.add_patch(moon)
     sun, = ax.plot([], [], marker="o", ms=13, color="#f6a700", zorder=3)
     sun_label = ax.text(0, 0, "Sun", fontsize=8, color="#b07800", ha="center", va="center")
@@ -96,17 +101,17 @@ def build(material="cheese", days=15.0, step=1.0):
                           left=0.07, right=0.97, top=0.86, bottom=0.09)
     panels = [
         panel(fig.add_subplot(gs[0, 0]), real,
-              f"rock Moon — {real.moon.mass_fraction:.2f} × mass, "
+              f"{real.moon.material.label} Moon — {real.moon.mass_fraction:.2f} × mass, "
               f"lunar/solar force {real.force_ratio:.2f}", scale, days),
         panel(fig.add_subplot(gs[0, 1]), other,
-              f"{material} Moon — {other.moon.mass_fraction:.2f} × mass, "
+              f"{other.moon.material.label} Moon — {other.moon.mass_fraction:.2f} × mass, "
               f"lunar/solar force {other.force_ratio:.2f}", scale, days),
     ]
 
     ax = fig.add_subplot(gs[1, :])
     ax.plot(t / 24, real_height, color="#5a5a5a", lw=1.0, label="rock Moon")
     ax.plot(t / 24, other_height, color=other.moon.color, lw=1.2,
-            label=f"{material} Moon")
+            label=f"{other.moon.material.label} Moon")
     ax.set_xlim(0, days)
     ax.set_xlabel("days")
     ax.set_ylabel("tide height (m)")
@@ -126,7 +131,7 @@ def build(material="cheese", days=15.0, step=1.0):
             update_panel(p, now)
         cursor.set_xdata([now / 24, now / 24])
         dots.set_data([now / 24, now / 24], [real_height[i], other_height[i]])
-        title.set_text(f"If the Moon were made of {material} — "
+        title.set_text(f"{other.moon.material.headline} — "
                        f"day {now / 24:5.2f}, hour {now % 24:4.1f}")
         return ()
 
@@ -142,7 +147,7 @@ def main():
     ap.add_argument("--step", type=float, default=1.0, help="hours per frame (default 1)")
     ap.add_argument("--fps", type=int, default=20)
     ap.add_argument("--dpi", type=int, default=75)
-    ap.add_argument("--out", default="figures/tides.gif")
+    ap.add_argument("--out", help="default: figures/tide_<material>.gif")
     ap.add_argument("--frame", type=float, help="save one still at this hour instead")
     ap.add_argument("--show", action="store_true", help="play on screen instead of saving")
     args = ap.parse_args()
@@ -152,12 +157,13 @@ def main():
     import matplotlib.pyplot as plt
     from matplotlib.animation import FuncAnimation, PillowWriter
 
+    out = args.out or f"figures/tide_{args.material}.gif"
     fig, update, t = build(args.material, args.days, args.step)
-    os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
+    os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
 
     if args.frame is not None:
         update(int(np.searchsorted(t, args.frame)))
-        still = os.path.splitext(args.out)[0] + "_frame.png"
+        still = os.path.splitext(out)[0] + "_frame.png"
         fig.savefig(still, dpi=args.dpi)
         print(f"Saved {still}")
         return
@@ -166,8 +172,8 @@ def main():
     if args.show:
         plt.show()
         return
-    anim.save(args.out, writer=PillowWriter(fps=args.fps), dpi=args.dpi)
-    print(f"Saved {args.out}  ({len(t)} frames, {args.days:g} days at {args.step:g} h/frame)")
+    anim.save(out, writer=PillowWriter(fps=args.fps), dpi=args.dpi)
+    print(f"Saved {out}  ({len(t)} frames, {args.days:g} days at {args.step:g} h/frame)")
 
 
 if __name__ == "__main__":

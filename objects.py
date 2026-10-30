@@ -39,16 +39,17 @@ class Material:
     name: str
     density: float       # g/cm^3
     color: str
-    label: str
+    label: str           # short name for a legend or an axis title
+    headline: str        # how to say it in a sentence
 
 
 MATERIALS = {
     m.name: m for m in (
-        Material("rock", 3.34, "#9e9e9e", "rock (the real Moon)"),
-        Material("cheese", 1.10, "#f2c14e", "cheese"),
-        Material("ice", 0.92, "#9fd8e8", "ice"),
-        Material("iron", 7.87, "#6b4f4f", "iron"),
-        Material("none", 0.00, "#2b2b2b", "no Moon at all"),
+        Material("rock", 3.34, "#9e9e9e", "rock", "The real Moon"),
+        Material("cheese", 1.10, "#f2c14e", "cheese", "If the Moon were made of cheese"),
+        Material("ice", 0.92, "#56a7c4", "ice", "If the Moon were made of ice"),
+        Material("iron", 7.87, "#8c5a4a", "iron", "If the Moon were made of iron"),
+        Material("none", 0.00, "#9467bd", "massless", "If the Moon had no mass at all"),
     )
 }
 
@@ -139,8 +140,9 @@ class Moon(Orbiter):
         # so a lighter Moon takes slightly longer to go round.
         period = MOON_PERIOD_DAYS * math.sqrt((EARTH_MASS + real_mass) / (EARTH_MASS + mass))
         if material is None:
-            material = Material(f"{density_g_cm3:.2f} g/cm3", density_g_cm3,
-                                "#f2c14e", f"{density_g_cm3:.2f} g/cm³ Moon")
+            material = Material(f"{density_g_cm3:.2f} g/cm3", density_g_cm3, "#f2c14e",
+                                f"{density_g_cm3:.2f} g/cm³",
+                                f"If the Moon had a density of {density_g_cm3:.2f} g/cm³")
         return cls(name="moon", mass=mass, radius=MOON_RADIUS,
                    color=material.color, distance=MOON_DISTANCE,
                    period_days=period, phase_deg=phase_deg, material=material)
