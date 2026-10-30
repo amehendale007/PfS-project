@@ -201,3 +201,171 @@ the harmonic table is published in feet; `battery_harcon.csv` carries both.
 | Nov 20 | First version of the app live on the web | Not started |
 | Dec 1 | Demo day; final app, code and video due | Not started |
 | Dec 3 | Project assessment, in class | — |
+
+## Plan of work
+
+Written Friday October 30, 2026, with 4½ weeks left. The science core is done and the four
+validation checks pass, so what remains is the *interactive* half of the proposal, plus
+engineering and presentation. The schedule below is paced against the course dates in the
+table above: **November 20** for the first version live on the web, **December 1** for demo
+day.
+
+### What is still missing
+
+**1. The interactive simulator itself.** The proposal promises a simulator where the user
+can pick a material *or set any density with a slider* and compare side by side with the
+real Moon. What exists is `main.py`, which prints a table and saves a PNG, and `animate.py`,
+which renders a GIF. Both are batch tools. Nothing is interactive and nothing is on the web.
+Three sub-promises sit inside this one:
+
+- *Tide at a chosen latitude.* Latitude is hard-wired to The Battery's 40.70°N in both
+  scripts. `Ocean.height()` already takes a latitude — nothing exposes it.
+- *Lunar and solar contributions shown separately.* `TideSystem.parts_at()` exists and is
+  used in one panel of `main.py`, but not in the animation and not interactively.
+- *How the Moon's orbit responds to the mass change.* The Kepler correction is computed in
+  `Moon.from_density` and the number appears in a table column, but nothing shows it.
+
+**2. CI is red and there are no tests.** The workflow runs `conda env update --file
+environment.yml`, and `environment.yml` does not exist. There is no `requirements.txt`
+either, and `pytest` has no test files to collect. `TideSystem.validate()` returns the four
+numbers but nothing asserts on them, so "the model must pass these before the Moon is
+allowed to change" is currently enforced by me reading the terminal.
+
+**3. `main.py` is a stale fork of `objects.py`.** It still carries its own copies of `G`,
+`EARTH_MASS`, `MOON_PERIOD_DAYS`, its own `Body`, `make_moon`, `body_tide` and `DENSITIES`.
+Its docstring still says "First draft". `animate.py` already imports from `objects.py`
+properly; `main.py` never got migrated. Two copies of the physics can drift apart silently.
+
+**4. Both directions named in the proposal are untouched.** The basin resonance model is the
+explanation the results section leans on for the 4× amplitude gap, but it is an assertion
+rather than a result. `Body.central_pressure` is implemented and quoted, but nothing compares
+it to the strength of cheese and it is in no output.
+
+**5. The datum and time zone are still unconfirmed,** so only amplitudes have ever been
+compared, never phases.
+
+**6. Course deliverables.** `journal/` holds raw `.jsonl` session logs, not anything a human
+reads. The TA check-in is not booked, the video is not recorded, and the README describes an
+unfinished app in the future tense.
+
+**7. Repo hygiene.** `.git` is 24 MB, mostly the three GIFs and the 1.9 MB `.numbers` source.
+No `LICENSE`. Not urgent, but the GIFs will keep accumulating with every re-render.
+
+### The decision that shapes everything after
+
+**How the web app gets built.** The plan assumes **Streamlit on Streamlit Community Cloud**:
+it keeps `objects.py` as the single source of truth, sliders and side-by-side panels are a
+few lines each, and deploying means pointing it at this repository. The catch is that free
+apps sleep after inactivity and take about 30 seconds to wake, so on demo day it needs
+opening five minutes early.
+
+The alternative is **GitHub Pages with Pyodide** — the same Python running in the browser,
+never sleeps, no account needed, but more setup. Rewriting the physics in JavaScript is the
+option to avoid: it forks the model again, which is problem 3 all over.
+
+### Week 1 — Oct 30 to Nov 6: foundation (~8 h)
+
+The goal is that by Friday the repository is honest and testable and the app skeleton runs
+locally.
+
+1. **Kill the duplication.** Rewrite `main.py` to import from `objects.py`, deleting its
+   local `Body`, `make_moon`, `body_tide` and constants. Move `dominant_period`,
+   `spring_neap` and `fit_m2_s2` into `objects.py` or a new `analysis.py`, since they are
+   model rather than presentation. The printed numbers must come out unchanged — that is the
+   regression test for the refactor.
+2. **Add `environment.yml` and `requirements.txt`** pinning `numpy`, `matplotlib`, `pillow`,
+   `pytest` and `streamlit`. This alone fixes the red CI.
+3. **Write `test_objects.py`:** the four proposal checks as real assertions, plus cheese mass
+   ≈ ⅓ rock, `force_ratio` below 1 for cheese, massless Moon giving exactly 12.000 h,
+   `Observations.load` returning 8,784 rows with no NaNs, and the observed data's FFT
+   dominant period coming out at 12.42 h. About ten tests. Push and watch CI go green.
+4. **Decide the deployment route** and get a one-slider "hello world" running locally.
+
+*Done when:* CI is green, `main.py` contains no physics, and one slider moves one number.
+
+### Week 2 — Nov 6 to Nov 13: build the app (~12 h)
+
+The heavy week, and two checkpoints land inside it. The app needs four controls — material
+picker, free density slider from 0 to 8 g/cm³, latitude slider from −90° to +90°, and a time
+window — and three views:
+
+- the two-panel top-down animation from `animate.py`, rock against the chosen Moon, redrawn
+  live;
+- the time series, with the lunar and solar parts separable by a toggle (this is
+  `parts_at()`, already written);
+- a live readout strip: lunar/solar ratio, dominant period, spring and neap range, orbital
+  period and the Kepler orbit shift, all recomputed as the sliders move.
+
+Refactor `animate.py`'s `build()` and `update()` so that the app and the GIF renderer share
+figure code instead of forking it — the same discipline as task 1 of week 1.
+
+- **Nov 10, journal checkpoint 2.** Write `JOURNAL.md` as a human-readable log: the question,
+  what got built each week, the 4× amplitude surprise and how I diagnosed it, and what I
+  would do differently. Link the raw `.jsonl` logs from it rather than making anyone read
+  them.
+- **Book the TA check-in for this week,** not week 1. The point is to show the app
+  half-working and ask about the resonance model, which is where the remaining risk sits.
+
+*Done when:* every slider works locally and the readouts update.
+
+### Week 3 — Nov 13 to Nov 20: deploy, and the science extension (~10 h)
+
+1. **Deploy by Wednesday November 18, not Friday,** leaving two days of slack for dependency
+   surprises on the host. Then replace the "not deployed yet" line at the top of this README
+   with the live URL — that line is the first thing a reader checks.
+2. **Build the basin resonance model.** This is the highest-value piece of science left,
+   because it turns the 4× gap from an excuse into a result. The cheap version is a damped
+   driven oscillator for the harbour, `gain(ω) = 1/√((1−(ω/ω₀)²)² + (ω/(Qω₀))²)`, with `ω₀`
+   set to the New York Harbour and shelf semidiurnal resonance and `Q` tuned to a single
+   number, the observed M2 amplitude. Then *predict* S2 and check it, and check that the
+   modelled M2/S2 ratio moves from 2.17 toward the observed 5.24. One fitted parameter and
+   two independent predictions is a defensible result. Then run it on the cheese Moon, which
+   is the payoff the proposal asked for: a solar-dominated tide driven through a resonance
+   tuned near the *lunar* period gets suppressed further still, so the cheese-Moon range may
+   fall below the 54% quoted above.
+3. **Confirm the datum and time zone** from the NOAA CO-OPS metadata API, then add an M2
+   *phase* comparison to the validation table.
+
+*Done when:* the URL is live and the results table has a resonance-corrected row.
+
+### Week 4 — Nov 20 to Nov 27: survivability, polish, write-up (~8 h)
+
+1. **Answer whether a cheese Moon can exist.** Add a `survives()` or `structural_summary()`
+   on `Body` comparing `central_pressure` with a yield strength for cheese, of order 1 MPa.
+   The answer is a decisive no by three orders of magnitude, which is a good punchline for the
+   demo. Put it in the app as a one-line verdict under the density slider.
+2. **Rewrite this README in the past tense** with the final numbers, the resonance result and
+   the live URL, and add a short "limits of this model" section — the assumptions list above
+   is most of the material already.
+3. **Polish:** consistent docstrings, `flake8 --max-line-length=127` actually passing rather
+   than running at exit-zero, a `LICENSE`, and the GIFs re-rendered at lower dpi to stop the
+   repository bloating.
+4. **Tag `v1.0`,** so there is a frozen state before demo week.
+
+### Week 5 — Nov 27 to Dec 1: the demo (~5 h)
+
+1. **Script the video before recording it.** Three to four minutes: the question (my brother
+   asking it is the hook), the real-Moon validation, dragging the slider to cheese and
+   watching the dominant period flip from 12.42 h to 12.00 h, the NOAA comparison, and the
+   cheese Moon crushing itself. Record from the live app, not from slides.
+2. **Dry-run on the demo machine,** on the venue's network, with the app already awake.
+3. **Rehearse the three questions that are certain to come up** at the December 3 assessment:
+   why the amplitudes are 4× too small, why the M2 period itself does not change, and what the
+   model was validated against. The answers are all in this README — they need to be cold.
+
+### Buffer and risk
+
+About **43 hours over 33 days**, back-loaded away from Thanksgiving week. Two things could eat
+the slack:
+
+- **Deployment,** the one step that depends on someone else's infrastructure. Mitigated by the
+  November 18 target and by keeping a locally runnable fallback (`streamlit run app.py`) that
+  can be demonstrated from my laptop if the host is down on December 1.
+- **The resonance model,** the only piece with genuine scientific uncertainty, since the
+  tuning may not reproduce S2 cleanly. It sits in week 3 deliberately, after the November 20
+  deliverable is safe. If it does not work, the honest negative result — that a
+  single-resonance model cannot do it, and why real harbours need more — is still a
+  legitimate finding. It must not be allowed to threaten the app.
+
+If only five things get done, the critical path is: **tests and green CI → refactor `main.py`
+→ build the app → deploy → record the video.** Everything else is upside.
