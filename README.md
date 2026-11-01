@@ -90,10 +90,13 @@ basin model is the next direction named in the proposal.
 
 ## How to run it
 
-Needs Python 3 with `numpy`, `matplotlib` and `pillow` (for writing GIFs):
+Needs Python 3 with `numpy`, `matplotlib` and `pillow` (for writing GIFs), plus `pytest` for
+the tests and `streamlit` for the app. Install them with pip or with conda:
 
 ```sh
-pip install numpy matplotlib pillow
+pip install -r requirements.txt
+# or
+conda env create -f environment.yml && conda activate pfs-tides
 ```
 
 Then, from the repository root:
