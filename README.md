@@ -129,6 +129,7 @@ print(TideSystem.with_moon("rock").validate())
 | File | What it is |
 |---|---|
 | `objects.py` | The model. Every object the simulator needs, and no printing or plotting. |
+| `analysis.py` | Measurements on a tide series: dominant period, spring and neap ranges, constituent fits. |
 | `main.py` | Runs the four checks, compares the materials, compares against the NOAA data. |
 | `animate.py` | Draws the animations. |
 | `ANIMATIONS.md` | The rendered animations, with a legend for how to read them. |

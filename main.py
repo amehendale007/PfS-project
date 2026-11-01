@@ -3,7 +3,6 @@
 Run: python3 main.py            (compares all materials, saves figures/tides.png)
      python3 main.py cheese     (also picks the material shown against the real Moon)
 """
-import math
 import os
 import sys
 
@@ -12,30 +11,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+from analysis import dominant_period, fit_m2_s2, spring_neap
 from objects import MATERIALS, TARGETS, THE_BATTERY, HarmonicTable, Observations, TideSystem
-
-M2_SPEED, S2_SPEED = 28.984104, 30.0                    # degrees/hour
-
-
-def dominant_period(series):
-    power = np.abs(np.fft.rfft(series - series.mean()))**2
-    freqs = np.fft.rfftfreq(len(series), d=1.0)        # cycles per hour
-    return 1 / freqs[np.argmax(power[1:]) + 1]
-
-
-def spring_neap(series):
-    daily_range = np.ptp(series.reshape(-1, 24), axis=1)
-    return daily_range.max(), daily_range.min()
-
-
-def fit_m2_s2(t_hours, series):
-    """Least-squares amplitudes (m) of the M2 and S2 tides in a series."""
-    cols = [np.ones_like(t_hours)]
-    for speed in (M2_SPEED, S2_SPEED):
-        w = np.radians(speed) * t_hours
-        cols += [np.cos(w), np.sin(w)]
-    c, *_ = np.linalg.lstsq(np.column_stack(cols), series, rcond=None)
-    return math.hypot(c[1], c[2]), math.hypot(c[3], c[4])
 
 
 def main():
