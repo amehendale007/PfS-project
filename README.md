@@ -110,6 +110,8 @@ python3 main.py iron         # same, with iron as the material shown against the
 python3 animate.py           # animate rock vs cheese, 15 days -> figures/tide_cheese.gif
 python3 animate.py iron --days 8
 python3 animate.py cheese --show    # play it live instead of saving to a file
+
+streamlit run app.py         # open the simulator in a browser (so far, one density slider)
 ```
 
 `animate.py` also takes `--step` (hours per frame), `--fps`, `--dpi`, `--out` and
