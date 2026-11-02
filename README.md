@@ -2,6 +2,8 @@
 
 **Atharv Mehendale — 02-120 Programming for Scientists, Fall 2026**
 
+[![CI](https://github.com/amehendale007/PfS-project/actions/workflows/python-package-conda.yml/badge.svg?branch=main)](https://github.com/amehendale007/PfS-project/actions/workflows/python-package-conda.yml)
+
 An interactive equilibrium-tide simulator. It computes the tide raised on Earth by the
 Moon and the Sun, lets you rebuild the Moon out of any material you like, and shows what
 that does to the tides at The Battery, New York. The real-Moon case is checked against

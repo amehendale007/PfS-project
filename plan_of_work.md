@@ -259,9 +259,13 @@ pytest>=7.4
 streamlit>=1.30
 ```
 
-`environment.yml` mirrors it for the conda workflow, with `name: pfs-tides` and
-`python=3.10` to match the CI. **This step alone turns CI from red to green**, because the
-missing file is the thing that fails first.
+`environment.yml` mirrors it for conda users, with `name: pfs-tides` and `python=3.10` to
+match the CI.
+
+> **Correction:** this step was expected to turn CI green on its own, because the missing
+> file was the first thing to fail. It did not. GitHub's `ubuntu-latest` image has no
+> `conda`, so the workflow then failed with `conda: command not found`. CI went green at
+> `128e111`, once the workflow installed from `requirements.txt` with pip instead.
 
 #### 1.4 — Write `test_objects.py` (3 h)
 
