@@ -1,7 +1,7 @@
 """Interactive cheese-Moon tide simulator.
 
-Interface only: widgets in, numbers out, and every number comes from
-objects.py or analysis.py. Run it with
+Interface only: widgets in, figures and numbers out. Every number comes from
+objects.py or analysis.py, and every drawing from animate.py. Run it with
 
     streamlit run app.py
 
@@ -9,16 +9,22 @@ The four controls (plan of work, task 2.1) are in the sidebar. The material
 dropdown and the density slider set the same quantity, so they follow one rule:
 choosing a material moves the slider to its density, and moving the slider
 relabels the Moon as whichever material has that density, or "custom" if none does.
+
+The comparison view (task 2.2) is animate.py's figure, real Moon on the left and
+the chosen one on the right, with a slider to scrub through time.
 """
 import math
 
 import numpy as np
 import streamlit as st
+from matplotlib.figure import Figure
 
 from analysis import spring_neap
+from animate import FIGSIZE, build_figure, fixed_scale, latitude_label
 from objects import MATERIALS, THE_BATTERY, Site, TideSystem
 
 CUSTOM = "custom"
+REAL = TideSystem.with_moon("rock")
 
 
 def describe(name):
@@ -44,10 +50,7 @@ def density_moved():
         CUSTOM)
 
 
-def latitude_label(latitude):
-    """40.7 -> "40.7°N", -33.9 -> "33.9°S"."""
-    return f"{abs(latitude):.1f}°{'N' if latitude >= 0 else 'S'}"
-
+st.set_page_config(page_title="Cheese Moon tides", layout="wide")
 
 # Starting values go through session state rather than each widget's value=,
 # so that the two callbacks above can move one widget when the other changes.
@@ -55,6 +58,7 @@ st.session_state.setdefault("material", "cheese")
 st.session_state.setdefault("density", MATERIALS["cheese"].density)
 st.session_state.setdefault("latitude", THE_BATTERY.latitude)
 st.session_state.setdefault("days", 15)
+st.session_state.setdefault("hour", 0)
 
 with st.sidebar:
     st.header("Controls")
@@ -64,10 +68,18 @@ with st.sidebar:
               key="density", on_change=density_moved)
     st.slider("Latitude (° north)", -90.0, 90.0, step=0.1, format="%.1f°", key="latitude",
               help=f"Starts at The Battery, New York ({THE_BATTERY.latitude}°N).")
-    st.slider("Time window (days)", 1, 60, key="days")
+    days = st.slider("Time window (days)", 1, 60, key="days")
+    # The scrubber's range follows the time window, one step per hour, and changing
+    # its range makes Streamlit treat it as a new widget that starts again at 0.
+    # Writing the value back keeps it where it was, pulled back to the end of the
+    # window if the window just got shorter.
+    st.session_state.hour = min(st.session_state.hour, days * 24 - 1)
+    hour = st.slider("Hours since new Moon", 0, days * 24 - 1, key="hour",
+                     help="Moves the comparison view through time. Hour 0 is a new Moon: "
+                          "the Moon and the Sun pull in line, so it is a spring tide.")
 
-material, density = st.session_state.material, st.session_state.density
-latitude, days = st.session_state.latitude, st.session_state.days
+material, density, latitude = (st.session_state.material, st.session_state.density,
+                               st.session_state.latitude)
 
 # A named material keeps its own label and colour; a custom density gets made up ones.
 system = TideSystem.with_moon(material if material in MATERIALS else density)
@@ -84,3 +96,13 @@ high.metric("Largest daily tide range", f"{largest:.3f} m")
 low.metric("Smallest daily tide range", f"{smallest:.3f} m")
 st.caption(f"Equilibrium tide at {site.name}, over the first {days} "
            f"day{'s' if days > 1 else ''}.")
+
+st.header("The real Moon against yours")
+st.caption("Scrub through time with the **Hours since new Moon** slider in the sidebar.")
+# A plain Figure rather than pyplot (see build_figure), one frame per hour, and a
+# scale that stays fixed as the latitude changes, so a smaller bulge on screen is
+# always a smaller tide.
+fig, update, _ = build_figure(REAL, system, site, days, step=1.0, scale=fixed_scale(REAL),
+                              fig=Figure(figsize=FIGSIZE))
+update(hour)
+st.pyplot(fig)

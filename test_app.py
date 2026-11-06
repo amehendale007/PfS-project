@@ -27,6 +27,12 @@ def readout(at, label):
     return float(value.split()[0])
 
 
+def figures(at):
+    """The figures st.pyplot drew. AppTest calls them "imgs" in Streamlit 1.58 and
+    "image" in 1.65 (the version CI installs), so look for either."""
+    return [e for e in at.main if getattr(e, "type", None) in ("imgs", "image")]
+
+
 def daily_ranges(at):
     return readout(at, "Largest daily tide range"), readout(at, "Smallest daily tide range")
 
@@ -91,3 +97,23 @@ def test_time_window_reaches_the_neap_tide():
     two_weeks = daily_ranges(run_app(days=15))
     assert one_day[0] == one_day[1]
     assert two_weeks[1] < two_weeks[0]
+
+
+def test_comparison_view_is_drawn():
+    at = run_app(material="iron", latitude=0.0, hour=200)
+    assert len(figures(at)) == 1
+    assert at.header[0].value == "The real Moon against yours"
+
+
+def test_scrubber_covers_the_time_window_hour_by_hour():
+    at = run_app()
+    assert at.slider(key="hour").value == 0
+    assert at.slider(key="hour").max == 15 * 24 - 1
+
+
+def test_scrubber_keeps_its_place_when_the_time_window_changes():
+    at = run_app(hour=300, days=5)
+    assert at.slider(key="hour").value == 5 * 24 - 1        # pulled back to the new end
+    at.slider(key="days").set_value(30).run()
+    assert at.slider(key="hour").value == 5 * 24 - 1        # and not reset when it grows
+    assert at.slider(key="hour").max == 30 * 24 - 1
