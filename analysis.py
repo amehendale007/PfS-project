@@ -1,16 +1,22 @@
 """Measurements on a tide time series, modelled or observed: the numbers main.py
-prints and the app will show as live readouts.
+prints and the app shows as live readouts.
 
 Nothing here draws or prints, and it needs only numpy:
 
-    from analysis import M2_SPEED, dominant_period, fit_constituents
+    from analysis import M2_SPEED, dominant_period, fit_constituents, readouts
 
     period = dominant_period(heights)                       # hours
     amplitude, phase = fit_constituents(t, heights, [M2_SPEED])[M2_SPEED]
+    numbers = readouts(TideSystem.with_moon("cheese"), THE_BATTERY)
 """
 import numpy as np
 
 M2_SPEED, S2_SPEED = 28.984104, 30.0                    # degrees/hour
+
+# The readouts are measured over 29.5 days, the real Moon's synodic month, whatever
+# the app's time window is set to. That always takes in a spring tide and a neap tide:
+# even the slowest Moon (a massless one) gets round to a spring tide again in 14.9 days.
+MONTH_HOURS = 708
 
 
 def dominant_period(series, dt_hours=1.0):
@@ -47,3 +53,39 @@ def fit_m2_s2(t_hours, series):
     """Least-squares amplitudes (m) of the M2 and S2 tides in a series."""
     fits = fit_constituents(t_hours, series, [M2_SPEED, S2_SPEED])
     return fits[M2_SPEED][0], fits[S2_SPEED][0]
+
+
+def stronger_period(t_hours, series, periods):
+    """Whichever of these periods (hours) the series swings with most strongly.
+
+    This is dominant_period for when the candidates are known. The fit takes all
+    the periods at once, so it still picks the right one when two cycles are
+    within a fraction of a percent of each other. An FFT does not: neighbouring
+    bins leak into each other and can tip a near-tie the wrong way. Returns None
+    for a series that doesn't move, such as the tide at a pole in this model.
+    """
+    if np.ptp(series) < 1e-9:
+        return None
+    speeds = [360 / p for p in periods]
+    fits = fit_constituents(t_hours, series, speeds)
+    return periods[int(np.argmax([fits[s][0] for s in speeds]))]
+
+
+def readouts(system, site):
+    """The numbers in the app's readout strip, for one TideSystem at one Site.
+
+    The ranges and the dominant period are measured from a month of modelled
+    hourly heights at the site. The rest are properties of the Moon and of the system.
+    """
+    t = np.arange(MONTH_HOURS, dtype=float)
+    heights = system.tide_at(site, t)
+    spring, neap = spring_neap(heights[:MONTH_HOURS // 24 * 24])
+    return {
+        "mass_fraction": system.moon.mass_fraction,
+        "force_ratio": system.force_ratio,
+        "dominant_period": stronger_period(t, heights, [system.m2_period, system.s2_period]),
+        "spring_range": spring,
+        "neap_range": neap,
+        "orbital_period": system.moon.period_days,
+        "surface_gravity": system.moon.surface_gravity,
+    }

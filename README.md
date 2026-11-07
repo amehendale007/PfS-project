@@ -93,7 +93,7 @@ basin model is the next direction named in the proposal.
 ## How to run it
 
 Needs Python 3 with `numpy`, `matplotlib` and `pillow` (for writing GIFs), plus `pytest` for
-the tests and `streamlit` for the app. Install them with pip or with conda:
+the tests and `streamlit` (1.52 or newer) for the app. Install them with pip or with conda:
 
 ```sh
 pip install -r requirements.txt
@@ -111,7 +111,7 @@ python3 animate.py           # animate rock vs cheese, 15 days -> figures/tide_c
 python3 animate.py iron --days 8
 python3 animate.py cheese --show    # play it live instead of saving to a file
 
-streamlit run app.py         # open the simulator in a browser (so far, the four controls, three readouts, the comparison view and the tide over time)
+streamlit run app.py         # open the simulator in a browser (so far, the four controls, the readout strip, the comparison view and the tide over time)
 ```
 
 `animate.py` also takes `--step` (hours per frame), `--fps`, `--dpi`, `--out` and
@@ -136,7 +136,7 @@ print(TideSystem.with_moon("rock").validate())
 | File | What it is |
 |---|---|
 | `objects.py` | The model. Every object the simulator needs, and no printing or plotting. |
-| `analysis.py` | Measurements on a tide series: dominant period, spring and neap ranges, constituent fits. |
+| `analysis.py` | Measurements on a tide series: dominant period, spring and neap ranges, constituent fits, and the app's readouts. |
 | `main.py` | Runs the four checks, compares the materials, compares against the NOAA data. |
 | `animate.py` | Draws the animations. |
 | `ANIMATIONS.md` | The rendered animations, with a legend for how to read them. |
