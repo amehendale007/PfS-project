@@ -1,10 +1,11 @@
 """Tests for build_figure, the drawing code that animate.py and app.py share."""
 import numpy as np
+import pytest
 from matplotlib.figure import Figure
 from matplotlib.patches import Polygon
 from pytest import approx
 
-from animate import FIGSIZE, build_figure, fixed_scale, latitude_label
+from animate import FIGSIZE, build_figure, draw_time_series, fixed_scale, latitude_label
 from objects import THE_BATTERY, Site, TideSystem
 
 REAL = TideSystem.with_moon("rock")
@@ -68,3 +69,75 @@ def test_fixed_scale_matches_the_fitted_one_at_the_battery():
     fitted, _ = draw()
     fixed, _ = draw(scale=fixed_scale(REAL))
     assert ocean_reach(fixed, 0) == approx(ocean_reach(fitted, 0), rel=1e-3)
+
+
+# The time series (app view 2): draw_time_series()
+
+def series(name="cheese", site=THE_BATTERY, days=15, **kwargs):
+    return draw_time_series(TideSystem.with_moon("rock"), TideSystem.with_moon(name), site, days,
+                            fig=Figure(), **kwargs)
+
+
+def curves(ax):
+    """{legend label: (hours, heights)} for each data line on ax, skipping the hour marker."""
+    return {line.get_label(): (np.asarray(line.get_xdata()) * 24, np.asarray(line.get_ydata()))
+            for line in ax.get_lines() if not line.get_label().startswith("_")}
+
+
+def test_time_series_draws_both_moons_tides():
+    fig = series("iron", days=3)
+    assert len(fig.axes) == 1
+    lines = curves(fig.axes[0])
+    assert set(lines) == {"rock Moon", "iron Moon"}
+    for name in ("rock", "iron"):
+        t, height = lines[f"{name} Moon"]
+        assert t[0] == 0 and t[-1] == approx(3 * 24)
+        assert height == approx(TideSystem.with_moon(name).tide_at(THE_BATTERY, t))
+
+
+def test_parts_panel_splits_the_chosen_moons_tide():
+    fig = series("cheese", parts=True)
+    total_ax, parts_ax = fig.axes
+    t, total = curves(total_ax)["cheese Moon"]
+    split = curves(parts_ax)
+    assert set(split) == {"lunar part", "solar part"}
+    assert split["lunar part"][1] + split["solar part"][1] == approx(total)
+    assert parts_ax.get_ylim() == total_ax.get_ylim()      # one height scale for both
+
+
+@pytest.mark.parametrize("name, lunar_wins", [("iron", True), ("rock", True),
+                                              ("cheese", False), ("ice", False), ("none", False)])
+def test_lunar_and_solar_parts_cross_over_as_the_moon_gets_lighter(name, lunar_wins):
+    """The project's answer, drawn: the Sun's part wins once the Moon is light enough."""
+    split = curves(series(name, parts=True).axes[1])
+    lunar, solar = (np.ptp(split[f"{part} part"][1]) for part in ("lunar", "solar"))
+    assert (lunar > solar) == lunar_wins
+
+
+def test_hour_is_marked_on_every_panel():
+    fig = series(parts=True, hour=30)
+    for ax in fig.axes:
+        markers = [line for line in ax.get_lines() if line.get_label() == "_hour"]
+        assert len(markers) == 1
+        assert list(markers[0].get_xdata()) == approx([30 / 24, 30 / 24])
+    assert not any(line.get_label() == "_hour" for line in series().axes[0].get_lines())
+
+
+def test_height_axis_stays_put_as_the_moon_gets_lighter():
+    """A smaller curve is a smaller tide: the axis does not zoom in on a cheese Moon."""
+    limits = {name: series(name, days=d, parts=True).axes[0].get_ylim()
+              for name, d in [("rock", 15), ("cheese", 3), ("ice", 30), ("none", 15)]}
+    assert len(set(limits.values())) == 1
+    assert series("iron").axes[0].get_ylim()[1] > limits["rock"][1]   # but grows for a heavier one
+
+
+@pytest.mark.parametrize("latitude", [-60.0, 0.0, 40.7, 55.0, 70.0, 85.0, 90.0])
+@pytest.mark.parametrize("name", ["iron", "rock", "cheese", "none"])
+def test_every_curve_fits_on_the_axis(name, latitude):
+    """Past about 55° a weaker tide sits *higher*, which an axis fitted to the
+    strongest tide alone would cut off."""
+    site = Site("", latitude, THE_BATTERY.longitude)
+    for ax in series(name, site=site, days=30, parts=True).axes:
+        low, high = ax.get_ylim()
+        for _, height in curves(ax).values():
+            assert low < height.min() and height.max() < high

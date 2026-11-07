@@ -7,6 +7,8 @@ the site being carried round by the Earth's spin. The Moon is drawn to scale in 
 but not in distance.
 
 build_figure() does all the drawing, and both this script and app.py call it.
+draw_time_series() draws the app's other figure: the tide against time for both
+Moons, optionally with the chosen Moon's tide split into its lunar and solar parts.
 
 Run: python3 animate.py                 (rock vs cheese, saves figures/tide_cheese.gif)
      python3 animate.py iron --days 8
@@ -163,6 +165,77 @@ def build_figure(system_a, system_b, site, days, step=1.0, scale=None, fig=None)
         return ()
 
     return fig, update, t
+
+
+def tide_limits(systems, latitude):
+    """(low, high) heights (m) that hold every tide these systems raise at this
+    latitude, in total or either part alone, at any time.
+
+    A tide of scale k (one body's, or the Moon's and Sun's together at a spring
+    tide) runs from -0.5 k, 90° from the bodies, the same at every latitude, up
+    to k (1.5 cos² latitude - 0.5) with them due south. Past about 55° that top
+    is below zero, and a *weaker* tide sits higher (less water pulled away to
+    the equator), so the top is held at no lower than zero rather than set by
+    the strongest system. Neither limit depends on the time window, and neither
+    moves as the Moon gets lighter, so an axis set from them stays put.
+    """
+    k = max(s.moon.tide_scale + s.sun.tide_scale for s in systems)
+    top = 1.5 * math.cos(math.radians(latitude))**2 - 0.5
+    return -0.5 * k, max(top, 0.0) * k
+
+
+LUNAR_COLOR, SOLAR_COLOR = "#2a78d6", "#eb6834"
+SERIES_FIGSIZE, PARTS_FIGSIZE = (10, 3.2), (10, 5.8)   # inches, without and with the parts
+
+
+def draw_time_series(system_a, system_b, site, days, parts=False, hour=None, fig=None):
+    """Tide height at site against time, system_a beside system_b.
+
+    With parts, a second panel underneath splits system_b's tide into what its
+    Moon raises and what the Sun raises (TideSystem.parts_at). The two panels
+    share one height axis, fixed by tide_limits, so a curve that looks smaller
+    is smaller: as the Moon gets lighter, the lunar curve shrinks below the
+    solar one rather than the axis zooming in to hide it.
+
+    hour, if given, is marked with a vertical line, to follow the app's scrubber.
+    fig is an empty Figure to draw into (see build_figure); left out, it is a new
+    pyplot figure. Returns the figure.
+    """
+    if fig is None:
+        import matplotlib.pyplot as plt
+        fig = plt.figure(figsize=PARTS_FIGSIZE if parts else SERIES_FIGSIZE)
+
+    t = np.arange(0, days * 24 + 0.25, 0.25)    # quarter-hourly, so a one-day window is smooth
+    total_ax, *rest = fig.subplots(2 if parts else 1, 1, sharex=True, sharey=True, squeeze=False)[:, 0]
+    total_ax.plot(t / 24, system_a.tide_at(site, t), color="#5a5a5a", lw=1.2,
+                  label=f"{system_a.moon.material.label} Moon")
+    total_ax.plot(t / 24, system_b.tide_at(site, t), color=system_b.moon.color, lw=1.5,
+                  label=f"{system_b.moon.material.label} Moon")
+    total_ax.set_title(f"Total tide at {site.name}", loc="left", fontsize=10)
+
+    if parts:
+        parts_ax, = rest
+        split = system_b.parts_at(site, t)
+        parts_ax.plot(t / 24, split["moon"], color=LUNAR_COLOR, lw=1.5, label="lunar part")
+        parts_ax.plot(t / 24, split["sun"], color=SOLAR_COLOR, lw=1.5, label="solar part")
+        parts_ax.set_title(f"Lunar and solar parts of the {system_b.moon.material.label} Moon's tide",
+                           loc="left", fontsize=10)
+
+    low, high = tide_limits([system_a, system_b], site.latitude)
+    pad = 0.08 * (high - low)
+    total_ax.set_ylim(low - pad, high + pad)
+    total_ax.set_xlim(0, days)
+    for ax in fig.axes:
+        ax.set_ylabel("tide height (m)")
+        ax.grid(alpha=0.25)
+        # On the title's line, at the right, so it never covers a curve.
+        ax.legend(loc="lower right", bbox_to_anchor=(1, 1), ncol=2, fontsize=9, frameon=False,
+                  borderaxespad=0.1, handlelength=1.6)
+        if hour is not None:
+            ax.axvline(hour / 24, color="#d62728", lw=1.0, label="_hour")
+    fig.axes[-1].set_xlabel("days since new Moon")
+    fig.tight_layout()
+    return fig
 
 
 def main():

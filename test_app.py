@@ -101,7 +101,7 @@ def test_time_window_reaches_the_neap_tide():
 
 def test_comparison_view_is_drawn():
     at = run_app(material="iron", latitude=0.0, hour=200)
-    assert len(figures(at)) == 1
+    assert len(figures(at)) == 2                # it, then the time series
     assert at.header[0].value == "The real Moon against yours"
 
 
@@ -117,3 +117,30 @@ def test_scrubber_keeps_its_place_when_the_time_window_changes():
     at.slider(key="days").set_value(30).run()
     assert at.slider(key="hour").value == 5 * 24 - 1        # and not reset when it grows
     assert at.slider(key="hour").max == 30 * 24 - 1
+
+
+def crossover_caption(at):
+    """The caption under the parts panel, or None while the parts are hidden."""
+    return next((c.value for c in at.caption if "Sun's part is the bigger" in c.value), None)
+
+
+def test_time_series_starts_without_the_parts():
+    at = run_app()
+    assert at.header[1].value == "Tide over time"
+    assert at.checkbox(key="parts").value is False
+    assert len(figures(at)) == 2
+    assert crossover_caption(at) is None
+
+
+def test_parts_caption_says_which_body_wins():
+    at = run_app(density=3.34)
+    at.checkbox(key="parts").check().run()
+    assert not at.exception
+    assert len(figures(at)) == 2                # the parts are a second panel, not a third figure
+    crossover = MATERIALS["rock"].density / TideSystem.with_moon("rock").force_ratio
+    assert f"less dense than {crossover:.2f} g/cm³" in crossover_caption(at)
+    assert crossover_caption(at).endswith("3.34 g/cm³, so the Moon wins.")
+
+    at.selectbox(key="material").set_value("cheese").run()
+    assert at.checkbox(key="parts").value is True    # still ticked after the Moon changes
+    assert crossover_caption(at).endswith("1.10 g/cm³, so the Sun wins.")

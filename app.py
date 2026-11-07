@@ -12,6 +12,11 @@ relabels the Moon as whichever material has that density, or "custom" if none do
 
 The comparison view (task 2.2) is animate.py's figure, real Moon on the left and
 the chosen one on the right, with a slider to scrub through time.
+
+The time series (task 2.3) plots the tide against time for both Moons. Its
+checkbox adds a second panel that splits the chosen Moon's tide into its lunar
+and solar parts: with a rock Moon the lunar part is the bigger, and as the
+density comes down the two cross over and the Sun's part wins.
 """
 import math
 
@@ -20,7 +25,8 @@ import streamlit as st
 from matplotlib.figure import Figure
 
 from analysis import spring_neap
-from animate import FIGSIZE, build_figure, fixed_scale, latitude_label
+from animate import (FIGSIZE, PARTS_FIGSIZE, SERIES_FIGSIZE, build_figure, draw_time_series,
+                     fixed_scale, latitude_label)
 from objects import MATERIALS, THE_BATTERY, Site, TideSystem
 
 CUSTOM = "custom"
@@ -75,7 +81,8 @@ with st.sidebar:
     # window if the window just got shorter.
     st.session_state.hour = min(st.session_state.hour, days * 24 - 1)
     hour = st.slider("Hours since new Moon", 0, days * 24 - 1, key="hour",
-                     help="Moves the comparison view through time. Hour 0 is a new Moon: "
+                     help="Moves the comparison view through time, and the red line on the "
+                          "tide-over-time plot with it. Hour 0 is a new Moon: "
                           "the Moon and the Sun pull in line, so it is a spring tide.")
 
 material, density, latitude = (st.session_state.material, st.session_state.density,
@@ -106,3 +113,18 @@ fig, update, _ = build_figure(REAL, system, site, days, step=1.0, scale=fixed_sc
                               fig=Figure(figsize=FIGSIZE))
 update(hour)
 st.pyplot(fig)
+
+st.header("Tide over time")
+parts = st.checkbox("Show lunar and solar parts separately", key="parts",
+                    help="Splits your Moon's tide into the part the Moon raises and the part "
+                         "the Sun raises. Both panels share one height scale.")
+fig = draw_time_series(REAL, system, site, days, parts=parts, hour=hour,
+                       fig=Figure(figsize=PARTS_FIGSIZE if parts else SERIES_FIGSIZE))
+st.pyplot(fig)
+if parts:
+    # The lunar part scales with the Moon's mass and the solar part does not, so
+    # they are equal where the force ratio (about 2.2 for rock) has come down to 1.
+    crossover = MATERIALS["rock"].density / REAL.force_ratio
+    st.caption(f"The Sun's part is the bigger one for any Moon less dense than "
+               f"{crossover:.2f} g/cm³. Yours is {density:.2f} g/cm³, so the "
+               f"{'Sun' if system.force_ratio < 1 else 'Moon'} wins.")
