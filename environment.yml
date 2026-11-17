@@ -1,12 +1,12 @@
-# Conda version of requirements.txt; keep the two in step.
+# Conda wrapper around requirements.txt, so the two files cannot drift apart.
+# Streamlit Community Cloud builds from this file (it takes precedence over
+# requirements.txt), so the Python version here is the one the live app runs.
 name: pfs-tides
 channels:
   - conda-forge
   - nodefaults
 dependencies:
-  - python=3.10
-  - numpy>=1.24
-  - matplotlib>=3.7
-  - pillow>=10.0
-  - pytest>=7.4
-  - streamlit>=1.30
+  - python=3.14
+  - pip
+  - pip:
+      - -r requirements.txt
