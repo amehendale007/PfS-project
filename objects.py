@@ -25,8 +25,11 @@ from pathlib import Path
 
 import numpy as np
 
-HERE = Path(__file__).resolve().parent                 # data files live next to this file
+HERE = Path(__file__).resolve().parent
+DATA = HERE / "data"                                    # see data/README.md
 
+# Physical constants. G is CODATA 2022 (NIST); the rest are from NASA's Earth, Moon
+# and Sun fact sheets (Williams). Full citations are in sources/works_cited.md.
 G = 6.674e-11
 EARTH_MASS, EARTH_RADIUS = 5.972e24, 6.371e6            # kg, m
 MOON_RADIUS, MOON_DISTANCE = 1.7374e6, 3.844e8          # m, m
@@ -34,14 +37,20 @@ MOON_PERIOD_DAYS = 27.3217                              # sidereal month, real M
 SUN_MASS, SUN_DISTANCE, YEAR_DAYS = 1.989e30, 1.496e11, 365.2564
 SIDEREAL_DAY_H = 23.9345
 
-# The semidiurnal tides the harbour's response is measured with: each one's amplitude
-# H in the Cartwright & Edden (1973) tables of the tide-generating potential (as
-# shipped with pyTMD, pyTMD/data/cte1973_tab.txt). L2's H is printed negative there,
-# which only shifts its phase by 180 degrees. equilibrium_amplitude() turns H into metres.
-CARTWRIGHT_EDDEN_H = {
-    "2N2": 0.01601, "MU2": 0.01932, "N2": 0.12099, "NU2": 0.02298, "M2": 0.63192,
-    "L2": 0.01786, "T2": 0.01720, "S2": 0.29400, "K2": 0.07996,
-}
+
+def load_cartwright_edden(path=DATA / "cartwright_edden_1973_semidiurnal.csv"):
+    """{name: H} for the semidiurnal tides the harbour's response is measured with.
+
+    H is each tide's amplitude in the Cartwright and Edden (1973) tables of the
+    tide-generating potential, copied from pyTMD's data/cte1973_tab.txt (see
+    data/README.md). L2's H is printed negative there, which only shifts its phase
+    by 180 degrees, so the sign is dropped. equilibrium_amplitude() turns H into metres.
+    """
+    with open(path) as f:
+        return {row["name"]: abs(float(row["H"])) for row in csv.DictReader(f)}
+
+
+CARTWRIGHT_EDDEN_H = load_cartwright_edden()
 # Basin.at_the_battery() is fitted to these two; the other seven are held out to test it.
 FIT_ON = ("M2", "N2")
 
@@ -64,6 +73,9 @@ class Material:
     headline: str        # how to say it in a sentence
 
 
+# Densities: rock is the real Moon's mean density (NASA's Moon fact sheet gives 3.344),
+# iron is pure iron (7.874, PubChem), ice is ice at 0 °C (0.9162, The Engineering
+# ToolBox). Cheese is the proposal's working value, about that of a hard cheese.
 MATERIALS = {
     m.name: m for m in (
         Material("rock", 3.34, "#9e9e9e", "rock", "The real Moon"),
@@ -330,7 +342,7 @@ class Observations:
     levels: np.ndarray           # m
 
     @classmethod
-    def load(cls, path=HERE / "battery_hourly_2024.csv", site=THE_BATTERY):
+    def load(cls, path=DATA / "battery_hourly_2024.csv", site=THE_BATTERY):
         with open(path) as f:
             levels = np.array([float(r["water_level_m"]) for r in csv.DictReader(f)])
         return cls(site, np.arange(len(levels), dtype=float), levels)
@@ -349,7 +361,7 @@ class HarmonicTable:
     speeds: dict                 # name -> degrees/hour
 
     @classmethod
-    def load(cls, path=HERE / "battery_harcon.csv"):
+    def load(cls, path=DATA / "battery_harcon.csv"):
         amp, pha, spd = {}, {}, {}
         with open(path) as f:
             for row in csv.DictReader(f):

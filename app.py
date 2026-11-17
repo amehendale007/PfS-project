@@ -196,7 +196,7 @@ if parts:
 
 st.header("At the real coast")
 st.markdown("Everything above is the **equilibrium tide**: an ocean that covers the whole Earth "
-            "and rises the instant it is pulled. The real tide at The Battery is four to five "
+            "and rises the instant it is pulled. The real tide at The Battery is about four "
             "times bigger, because New York Harbour and the shelf in front of it resonate, and "
             "the resonance boosts the Moon's 12.42-hour rhythm more than the Sun's 12.00-hour "
             "one. That cuts both ways for a lighter Moon: more of its tide is the Sun's, so the "
@@ -279,3 +279,10 @@ Cartwright and Edden's, and the resonance row inherits that. The measured row as
 harbour would answer a weaker tide in the same proportion, which friction in shallow water
 bends a little.
 """)
+
+st.divider()
+st.caption("**Data and sources.** Water levels and harmonic constants: NOAA CO-OPS station "
+           "8518750, The Battery, NY. Equilibrium amplitudes: Cartwright and Edden (1973). "
+           "Physical constants: NASA's Earth, Moon and Sun fact sheets and CODATA 2022. The "
+           "full works cited, in MLA style, is `sources/works_cited.md` in the project "
+           "repository, and `data/README.md` describes every data file.")

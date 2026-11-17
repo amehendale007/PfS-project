@@ -104,7 +104,7 @@ The proposal ends by naming two follow-ups, and neither has been started:
 
 **Basin resonance** is the more urgent of the two, because the README already leans on it to
 explain why the modelled amplitudes come out about 4× too small. Right now that explanation
-is an assertion with no model behind it. Section 6 works out how to build it.
+is an assertion with no model behind it. Task 3.2 in section 5 works out how to build it.
 
 **Survivability** is nearly free: `Body.central_pressure` (`objects.py:87`) is already
 implemented and the README quotes 0.51 GPa for cheese against 4.71 GPa for rock. Nothing
@@ -640,19 +640,19 @@ never from the app.
 
 ## 7. Definition of done
 
-The project is finished when:
+The project is finished when the boxes below are ticked (those met so far were ticked on 17 November):
 
-- [ ] `pytest -q` passes, and the four proposal checks are among the assertions
-- [ ] CI is green on `main`
-- [ ] The physics exists in exactly one place (`objects.py`), imported by everything else
-- [ ] The app is live at a public URL, with material picker, density slider, latitude slider
+- [x] `pytest -q` passes, and the four proposal checks are among the assertions
+- [x] CI is green on `main`
+- [x] The physics exists in exactly one place (`objects.py`), imported by everything else
+- [x] The app is live at a public URL, with material picker, density slider, latitude slider
       and time window
-- [ ] The app shows the lunar and solar parts separately, and the orbital response
-- [ ] The resonance model is fitted, checked against held-out constituents, and written up
+- [x] The app shows the lunar and solar parts separately, and the orbital response
+- [x] The resonance model is fitted, checked against held-out constituents, and written up
       with its caveats
 - [ ] The cheese Moon's survivability verdict is in the app and the README
 - [ ] `README.md` is in the past tense, with final numbers, the live URL and the video link
-- [ ] `JOURNAL.md` reads as a human account of the build
+- [x] `JOURNAL.md` reads as a human account of the build
 - [ ] `v1.0` is tagged, and the video is recorded, uploaded and linked
 
 **If only five things get done**, the critical path is: **tests and green CI → refactor

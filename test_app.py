@@ -250,3 +250,8 @@ def test_coast_crossover_densities():
     assert "**1.54 g/cm³** in the equilibrium tide" in text      # same as the parts caption's
     assert "**1.12 g/cm³** with the fitted resonance" in text
     assert "**0.64 g/cm³** on NOAA's measured tides" in text
+
+
+def test_app_names_its_sources():
+    footer = next(c.value for c in run_app().caption if c.value.startswith("**Data and sources.**"))
+    assert "NOAA CO-OPS station 8518750" in footer and "sources/works_cited.md" in footer

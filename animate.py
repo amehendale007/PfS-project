@@ -329,6 +329,8 @@ def main():
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
 
     if args.frame is not None:
+        if not 0 <= args.frame <= t[-1]:
+            ap.error(f"--frame must be between 0 and {t[-1]:g} hours for a {args.days:g}-day window")
         update(int(np.searchsorted(t, args.frame)))
         still = os.path.splitext(out)[0] + "_frame.png"
         fig.savefig(still, dpi=args.dpi)

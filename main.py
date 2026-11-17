@@ -1,24 +1,31 @@
-"""First draft: equilibrium tides at The Battery, NY, with a Moon made of different materials.
+"""Equilibrium tides at The Battery, NY, with a Moon made of different materials:
+the validation checks, every material compared, the comparison with NOAA's data, and
+the harbour's resonance fitted and tested (plan of work, task 3.2).
 
-Run: python3 main.py            (compares all materials, saves figures/tides.png)
-     python3 main.py cheese     (also picks the material shown against the real Moon)
+Run: python3 main.py            (prints all of that, saves figures/tides.png and
+                                 figures/resonance.png)
+     python3 main.py iron       (picks the material plotted against the real Moon;
+                                 cheese if left out)
 """
 import os
 import sys
 
 import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-import numpy as np
+matplotlib.use("Agg")       # before pyplot is imported, so the imports below come after it
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
 
-from analysis import COAST_MODELS, at_the_coast, dominant_period, fit_m2_s2, ranges, spring_neap
-from animate import draw_admittance
-from objects import (FIT_ON, MATERIALS, TARGETS, THE_BATTERY, Basin, HarmonicTable, Observations,
-                     TideSystem)
+from analysis import (COAST_MODELS, at_the_coast, dominant_period, fit_m2_s2,  # noqa: E402
+                      ranges, spring_neap)
+from animate import draw_admittance  # noqa: E402
+from objects import (FIT_ON, MATERIALS, TARGETS, THE_BATTERY, Basin, HarmonicTable,  # noqa: E402
+                     Observations, TideSystem)
 
 
 def main():
     choice = sys.argv[1] if len(sys.argv) > 1 else "cheese"
+    if choice not in MATERIALS:
+        sys.exit(f"Unknown material {choice!r}: choose one of {', '.join(MATERIALS)}")
     t = np.arange(366 * 24, dtype=float)               # one year, hourly
 
     print("Validation with the real Moon")
@@ -50,7 +57,7 @@ def main():
 
     resonance(real, table)
 
-    material = MATERIALS.get(choice, MATERIALS["cheese"])
+    material = MATERIALS[choice]
     other_total = TideSystem.with_moon(material.name).tide_at(THE_BATTERY, t)
     parts = real.parts_at(THE_BATTERY, t)
     days = t / 24

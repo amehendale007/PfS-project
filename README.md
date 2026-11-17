@@ -54,7 +54,7 @@ slightly longer to complete an orbit.
 ### At the real coast
 
 Everything above is the equilibrium tide: an ocean covering the whole Earth that rises the
-instant it is pulled. The real tide at The Battery is four to five times bigger, and the
+instant it is pulled. The real tide at The Battery is about four times bigger, and the
 harbour amplifies the Moon's 12.42 h tide more than the Sun's 12.00 h one
 ([The harbour's resonance](#the-harbours-resonance) shows how this was measured and
 fitted). Running each Moon through the coast three ways, from the most idealised to the
@@ -71,7 +71,7 @@ which body raises the bigger tide:
 | *the Sun wins below* | *1.54 g/cm³* | *1.12 g/cm³* | *0.64 g/cm³* |
 
 The "measured" column needs no model of the harbour at all. A coast answers each frequency
-in proportion to how hard it is pushed, so a cheese Moon's M2 at The Battery is NOAA's
+in proportion to how hard it is pushed (the "response method" of Munk and Cartwright), so a cheese Moon's M2 at The Battery is NOAA's
 0.671 m times the cheese Moon's mass (0.33 of the real Moon's), 0.221 m, while S2 stays
 at NOAA's 0.128 m.
 
@@ -97,19 +97,21 @@ before the Moon is allowed to change. `main.py` prints them on every run.
 
 | Check | Target | Model | Where it comes from |
 |---|---|---|---|
-| Lunar/solar tidal force ratio | 2.2 | **2.17** | Published value |
+| Lunar/solar tidal force ratio | 2.2 | **2.17** | Published value ("What Causes Tides?") |
 | Dominant tidal period | 12.42 h | **12.42 h** | The M2 tide |
-| Spring-neap cycle | 14.77 d | **14.77 d** | Half a synodic month |
+| Spring-neap cycle | 14.77 d | **14.77 d** | Half a synodic month of 29.53 d (Williams, "Moon Fact Sheet") |
 | Moon mass set to zero | 12.00 h | **12.00 h** | Solvable by hand: only the solar tide is left |
 
 The last one is the hand-solvable special case. With no lunar mass the only tide left is
 solar, so a point on Earth must pass under the two solar bulges once every half solar
 day, which is exactly 12.00 h. The model returns 12.000 h.
 
-`objects.py` computes the first three analytically, from the orbital periods and the
-inverse-cube distance law, while `main.py` measures them from the simulated time series
-with an FFT. The two agree, which means the time series really does contain the periods
-the theory says it should.
+`objects.py` computes all four analytically, from the orbital periods and the
+inverse-cube distance law. `main.py` then checks two of them against the simulated time
+series itself. An FFT of a year of modelled tide finds its strongest cycle at 12.42 h, or at
+12.00 h for the massless Moon. A least-squares fit of M2 and S2 to the same series gives
+amplitudes in the ratio 2.17, the force ratio. So the time series really does contain what
+the theory says it should. The spring-neap cycle is checked analytically only.
 
 ### Against the NOAA data
 
@@ -120,7 +122,7 @@ Comparing one year of observed hourly water levels at The Battery with the model
 | Dominant period | — | 12.42 h | 12.42 h | 12.42 h |
 | M2 amplitude | 0.671 m | 0.647 m | 0.154 m | 0.735 m |
 | S2 amplitude | 0.128 m | 0.127 m | 0.071 m | 0.247 m |
-| M2/S2 ratio | 5.24 | 5.09 | 2.17 | 2.97 |
+| M2/S2 ratio | 5.24 | 5.08 | 2.17 | 2.97 |
 
 The periods match exactly and my harmonic fit reproduces NOAA's published amplitudes to
 within 4%, which says the data handling is sound. The amplitudes from the model are about
@@ -141,10 +143,11 @@ like the radiational tide rather than the basin.
 ![How much New York Harbour amplifies each semidiurnal tide](figures/resonance.png)
 
 Dividing each tide NOAA measures at The Battery by the height equilibrium theory gives it
-there gives that tide's *admittance*, how many times the coast amplifies it. If a resonance
-is responsible, admittance has to change smoothly with frequency, and it does: from about 6
-for the slower lunar tides to 2 for S2. The equilibrium heights are from the Cartwright &
-Edden (1973) tables of the tide-generating potential, times cos² 40.7°:
+there gives that tide's *admittance*, how many times the coast amplifies it (Munk and
+Cartwright). If a resonance is responsible, admittance has to change smoothly with
+frequency, and it does: from about 6 for the slower lunar tides to 2 for S2. The
+equilibrium heights are from the tables of the tide-generating potential (Cartwright and
+Edden), kept in `data/cartwright_edden_1973_semidiurnal.csv`, times cos² 40.7°:
 
 | Tide | Speed (°/h) | NOAA (m) | Equilibrium (m) | Admittance | Resonance predicts | Error |
 |---|---|---|---|---|---|---|
@@ -175,8 +178,9 @@ The data itself points to the reason. T2 and S2 are one cycle a *year* apart, ye
 S2 is amplified 2.0 times and T2 3.1 times. Wherever a single resonance sat, it would need a
 Q of about 350 to split them that far, and it would then amplify both of them more than a
 hundred times rather than two or three (the fitted one has Q = 9.9). So a basin can't be
-the reason. Something acting at exactly two cycles per solar day holds S2 down, and the likeliest cause is the **radiational tide**, the part of S2 raised by
-the daily heating of the air and sea rather than by gravity. That is why the fit uses M2
+the reason. Something acting at exactly two cycles per solar day holds S2 down, and the
+likeliest cause is the **radiational tide**, the part of S2 raised by the daily heating of
+the air and sea rather than by gravity (Munk and Cartwright; Zetler). That is why the fit uses M2
 and N2 (purely lunar, purely gravitational), and why the "measured" column above, which
 keeps NOAA's real S2, is the one to believe about which body wins.
 
@@ -187,7 +191,8 @@ keeps NOAA's real S2, is the one to believe about which body wins.
   not that this is how New York Harbour works. It also accounts for only about a third of
   the delay NOAA measures between the tides' peaks: it has M2 peaking 7.1° after N2 and S2
   8.2° after M2, where NOAA measures 17.7° and 24.7°. That delay, the "age of the tide",
-  belongs to the whole ocean's response, and one local oscillator doesn't represent it.
+  belongs to the whole ocean's response (Garrett and Munk), and one local oscillator doesn't
+  represent it.
 - **The model's equilibrium M2 is about 10% bigger than Cartwright and Edden's**, because
   it keeps the Moon on the equator. The real Moon swings up to about 28° either side, which
   moves part of its twice-daily tide into the once-daily tides; about cos⁴(23.4°/2) of it
@@ -196,8 +201,8 @@ keeps NOAA's real S2, is the one to believe about which body wins.
   almost as much (8%).
 - **The "measured" column assumes the harbour answers a weaker tide in the same
   proportion.** Friction in shallow water bends that a little.
-- The plan of work's first pass at this table used Doodson's coefficients without their
-  normalisation, which made every admittance about six times too small. It said to
+- The plan of work's first pass at this table used Doodson's coefficients (Doodson) without
+  their normalisation, which made every admittance about six times too small. It said to
   re-check them before relying on them, and the numbers here are the re-checked ones.
 
 ## How to run it
@@ -249,13 +254,18 @@ print(TideSystem.with_moon("rock").validate())
 | `objects.py` | The model. Every object the simulator needs, and no printing or plotting. |
 | `analysis.py` | Measurements on a tide series: dominant period, spring and neap ranges, constituent fits, the app's readouts, and each Moon's tide at the real coast. |
 | `main.py` | Runs the four checks, compares the materials, compares against the NOAA data, fits and tests the harbour's resonance. |
-| `animate.py` | Draws the animations. |
+| `app.py` | The Streamlit web app: the controls, readout strip, comparison view, tide over time and the real-coast section. |
+| `animate.py` | Draws the animations and every figure the app shows. |
+| `test_*.py` | The pytest suite (120 tests): the model and its validation targets, the readouts, the resonance, the figures, and the app run through Streamlit's test harness. |
+| `requirements.txt`, `conda/environment.yml` | Dependencies for pip (also what Streamlit Cloud uses) and for conda. |
+| `.github/workflows/` | CI: lint and run the tests on every push. |
 | `ANIMATIONS.md` | The rendered animations, with a legend for how to read them. |
 | `proposal.md` | The original one-page proposal. |
 | `plan_of_work.md` | The detailed plan for finishing: gaps, schedule, risks. |
-| `battery_hourly_2024.csv` | Cleaned NOAA hourly water levels, 2024 (metres). |
-| `battery_harcon.csv` | Cleaned NOAA harmonic constituents (both feet and metres). |
-| `battery_harcon.json`, `*.numbers` | The raw downloads, kept untouched as sources. |
+| `JOURNAL.md` | The readable build journal (checkpoint 2). |
+| `CLAUDE.md` | Notes on the project and its data for Claude Code sessions. |
+| `data/` | Every data file the code reads (the NOAA water levels and harmonic constituents, and the Cartwright and Edden coefficients), with `data/raw/` holding the untouched NOAA downloads. [data/README.md](data/README.md) describes each file. |
+| `sources/` | [Works cited](sources/works_cited.md) in MLA style, with what each source is used for. |
 | `figures/` | Generated plots and animations. |
 | `journal/` | Claude Code session logs, collected automatically. |
 
@@ -303,16 +313,27 @@ The direction from the proposal still open is whether a cheese Moon could surviv
 gravity at all. `Body.central_pressure` already gives 0.51 GPa at the centre of a cheese
 Moon against 4.71 GPa for rock, which is the start of that question.
 
-## Data
+## Data and sources
 
-NOAA CO-OPS station **8518750, The Battery, New York, NY**.
+NOAA CO-OPS station **8518750, The Battery, New York, NY** ("Water Levels"; "Harmonic
+Constituents"):
 
-- Verified hourly water levels for 2024: 8,784 rows, no gaps, 4 rows flagged inferred.
+- Verified hourly water levels for 2024: 8,784 rows, no gaps, 4 rows flagged inferred
+  (`data/battery_hourly_2024.csv`).
 - The station's 37 published harmonic constituents, from
-  `https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/8518750/harcon.json`.
+  `https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/8518750/harcon.json`
+  (`data/battery_harcon.csv`).
 
-Both were downloaded and committed before the proposal. The observations are in metres and
-the harmonic table is published in feet; `battery_harcon.csv` carries both.
+Both were downloaded and committed before the proposal, and the untouched downloads are in
+`data/raw/`. The observations are in metres and the harmonic table is published in feet;
+`data/battery_harcon.csv` carries both. The equilibrium amplitudes for the resonance fit
+come from Cartwright and Edden (`data/cartwright_edden_1973_semidiurnal.csv`), and the
+physical constants from NASA's fact sheets (Williams) and CODATA ("Newtonian Constant of
+Gravitation"). [data/README.md](data/README.md) describes every data file.
+
+**Every source is cited in MLA style in [sources/works_cited.md](sources/works_cited.md)**,
+which the parenthetical citations in this README point to. One value still has no source:
+the cheese density of 1.10 g/cm³, the proposal's working figure for a hard cheese.
 
 ## Course deliverables
 
@@ -320,17 +341,17 @@ the harmonic table is published in feet; `battery_harcon.csv` carries both.
 |---|---|---|
 | Oct 7 | Proposal | Submitted — [proposal.md](proposal.md) |
 | Oct 30 | Journal checkpoint 1, repo link due on Canvas | Journal in `journal/` |
-| Nov 4–13 | TA check-in | — |
-| Nov 10 | Journal checkpoint 2 | — |
+| Nov 4–13 | TA check-in | Done |
+| Nov 10 | Journal checkpoint 2 | Submitted — [JOURNAL.md](JOURNAL.md) |
 | Nov 20 | First version of the app live on the web | Done — [live on Streamlit Community Cloud](https://pfs-project-4flf6ku9whjljgmn59vn2y.streamlit.app/) |
-| Dec 1 | Demo day; final app, code and video due | Not started |
+| Dec 1 | Demo day; final app, code and video due | In progress: app, code and resonance model done; video not recorded |
 | Dec 3 | Project assessment, in class | — |
 
 ## Plan of work
 
-The full plan for the remaining four weeks — what is still missing against the proposal, the
-order it gets built in, the resonance model worked out, the risk register and the definition
-of done — is in **[plan_of_work.md](plan_of_work.md)**. The shape of it:
+The plan written on 30 October — what was missing against the proposal, the order it gets
+built in, the resonance model worked out, the risk register and the definition of done — is
+in **[plan_of_work.md](plan_of_work.md)**. The shape of it:
 
 | Week | Dates | Focus | Hours | Gate |
 |---|---|---|---|---|
@@ -340,7 +361,8 @@ of done — is in **[plan_of_work.md](plan_of_work.md)**. The shape of it:
 | 4 | Nov 20 – Nov 27 | Survivability, polish, write-up | ~8 | `v1.0` tagged |
 | 5 | Nov 27 – Dec 1 | The demo | ~5 | **Video recorded (course deadline)** |
 
-About 43 hours over 33 days. The four validation checks already pass and the science core is
-done, so what is left is the interactive half of the proposal, the engineering around it, and
-the presentation. The critical path, if only five things get done: **tests and green CI →
-refactor `main.py` → build the app → deploy → record the video.**
+**Where it stands (17 November):** weeks 1–3 are done except task 3.3 (confirming the
+datum and time zone, then comparing phases). Tests and CI, the refactor, the app, the deploy
+and the resonance model are all in. Left: 3.3, the survivability check (4.1), the past-tense
+README rewrite and polish (4.2–4.3), the `v1.0` tag, and the video. The critical path from
+here is **record the video**; everything else is upside.

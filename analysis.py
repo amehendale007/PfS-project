@@ -3,7 +3,8 @@ prints and the app shows as live readouts.
 
 Nothing here draws or prints, and it needs only numpy:
 
-    from analysis import M2_SPEED, dominant_period, fit_constituents, readouts
+    from analysis import M2_SPEED, at_the_coast, dominant_period, fit_constituents, readouts
+    from objects import THE_BATTERY, Basin, HarmonicTable, TideSystem
 
     period = dominant_period(heights)                       # hours
     amplitude, phase = fit_constituents(t, heights, [M2_SPEED])[M2_SPEED]

@@ -19,12 +19,12 @@ HERE = Path(__file__).parent
 
 @pytest.fixture(scope="module")
 def observations():
-    return Observations.load(HERE / "battery_hourly_2024.csv")
+    return Observations.load(HERE / "data" / "battery_hourly_2024.csv")
 
 
 @pytest.fixture(scope="module")
 def harcon():
-    return HarmonicTable.load(HERE / "battery_harcon.csv")
+    return HarmonicTable.load(HERE / "data" / "battery_harcon.csv")
 
 
 def tide_range(system, site, hours=30 * 24):
