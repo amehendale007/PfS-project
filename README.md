@@ -13,7 +13,7 @@ changed.
 ![Rock Moon against a cheese Moon](figures/tide_cheese.gif)
 
 - **Video demo** — not recorded yet (due Tuesday, December 1)
-- **Live web app** — not deployed yet (first version due Friday, November 20)
+- **Live web app** — <https://pfs-project-4flf6ku9whjljgmn59vn2y.streamlit.app/>
 - **More animations** — [ANIMATIONS.md](ANIMATIONS.md)
 - **Original proposal** — [proposal.md](proposal.md)
 - **Plan for the rest** — [plan_of_work.md](plan_of_work.md)
@@ -208,7 +208,7 @@ the harmonic table is published in feet; `battery_harcon.csv` carries both.
 | Oct 30 | Journal checkpoint 1, repo link due on Canvas | Journal in `journal/` |
 | Nov 4–13 | TA check-in | — |
 | Nov 10 | Journal checkpoint 2 | — |
-| Nov 20 | First version of the app live on the web | Not started |
+| Nov 20 | First version of the app live on the web | Done — [live on Streamlit Community Cloud](https://pfs-project-4flf6ku9whjljgmn59vn2y.streamlit.app/) |
 | Dec 1 | Demo day; final app, code and video due | Not started |
 | Dec 3 | Project assessment, in class | — |
 
