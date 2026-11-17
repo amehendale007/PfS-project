@@ -98,7 +98,7 @@ the tests and `streamlit` (1.52 or newer) for the app. Install them with pip or 
 ```sh
 pip install -r requirements.txt
 # or
-conda env create -f environment.yml && conda activate pfs-tides
+conda env create -f conda/environment.yml && conda activate pfs-tides
 ```
 
 Then, from the repository root:
