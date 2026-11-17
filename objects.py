@@ -14,8 +14,11 @@ import the same physics:
 import csv
 import math
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import numpy as np
+
+HERE = Path(__file__).resolve().parent                 # data files live next to this file
 
 G = 6.674e-11
 EARTH_MASS, EARTH_RADIUS = 5.972e24, 6.371e6            # kg, m
@@ -298,7 +301,7 @@ class Observations:
     levels: np.ndarray           # m
 
     @classmethod
-    def load(cls, path="battery_hourly_2024.csv", site=THE_BATTERY):
+    def load(cls, path=HERE / "battery_hourly_2024.csv", site=THE_BATTERY):
         with open(path) as f:
             levels = np.array([float(r["water_level_m"]) for r in csv.DictReader(f)])
         return cls(site, np.arange(len(levels), dtype=float), levels)
@@ -317,7 +320,7 @@ class HarmonicTable:
     speeds: dict                 # name -> degrees/hour
 
     @classmethod
-    def load(cls, path="battery_harcon.csv"):
+    def load(cls, path=HERE / "battery_harcon.csv"):
         amp, pha, spd = {}, {}, {}
         with open(path) as f:
             for row in csv.DictReader(f):
