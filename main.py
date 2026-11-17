@@ -16,7 +16,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
 from analysis import (COAST_MODELS, at_the_coast, dominant_period, fit_m2_s2,  # noqa: E402
-                      ranges, spring_neap)
+                      ranges, readouts)
 from animate import draw_admittance  # noqa: E402
 from objects import (FIT_ON, MATERIALS, TARGETS, THE_BATTERY, Basin, HarmonicTable,  # noqa: E402
                      Observations, TideSystem)
@@ -38,7 +38,9 @@ def main():
     for material in MATERIALS.values():
         system = TideSystem.with_moon(material.name)
         total = system.tide_at(THE_BATTERY, t)
-        spring, neap = spring_neap(total)
+        # Measured over the same month as the app's readouts, so the two agree.
+        r = readouts(system, THE_BATTERY)
+        spring, neap = r["spring_range"], r["neap_range"]
         print(f"{material.label:8s}  {material.density:7.2f}  {system.moon.mass_fraction:9.2f}  "
               f"{system.force_ratio:11.2f}  {system.moon.period_days:8.3f}  "
               f"{dominant_period(total):9.2f}  {spring:9.3f}  {neap:7.3f}")

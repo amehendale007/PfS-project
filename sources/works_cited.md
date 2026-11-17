@@ -112,8 +112,5 @@ https://doi.org/10.1175/1520-0485(1971)001<0032:ROTATC>2.0.CO;2.
 | "Tidal Variations" | Two spring and two neap tides per lunar month (the 14.77-day target) | README "How I know it's right" |
 | Harris et al.; Hunter; *Streamlit* | The numerical, plotting and web-app libraries | all code |
 
-**Not yet sourced.** The cheese density, 1.10 g/cm³, is the proposal's working value for a
-hard cheese. No source checked so far gives that number directly. Iezzi, Locci and
-Mucchetti ("Cheese True Density Prediction by Linear Equations," *Journal of Food Process
-Engineering*, 2013) measured the true density of 22 cheeses, but its abstract quotes no
-values, so it isn't cited here until its tables have been checked.
+**A choice, not a citation.** The cheese density, 1.10 g/cm³, was picked for the thought
+experiment in the proposal, so no source is listed for it.

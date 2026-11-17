@@ -2,7 +2,7 @@
 
 **Atharv Mehendale — 02-120 Programming for Scientists, Fall 2026**
 
-[![CI](https://github.com/amehendale007/PfS-project/actions/workflows/python-package-conda.yml/badge.svg?branch=main)](https://github.com/amehendale007/PfS-project/actions/workflows/python-package-conda.yml)
+[![Tests](https://github.com/amehendale007/PfS-project/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/amehendale007/PfS-project/actions/workflows/tests.yml)
 
 An interactive equilibrium-tide simulator. It computes the tide raised on Earth by the
 Moon and the Sun, lets you rebuild the Moon out of any material you like, and shows what
@@ -39,7 +39,7 @@ tides, not just their size: the dominant period at The Battery flips from the lu
 
 | Moon | density (g/cm³) | mass vs real | lunar/solar force | tide range (m) | dominant period |
 |---|---|---|---|---|---|
-| iron | 7.87 | 2.36 | 5.12 | 0.864 | 12.42 h |
+| iron | 7.87 | 2.36 | 5.12 | 0.863 | 12.42 h |
 | **rock (the real Moon)** | **3.34** | **1.00** | **2.17** | **0.448** | **12.42 h** |
 | **cheese** | **1.10** | **0.33** | **0.72** | **0.242** | **12.00 h** |
 | ice | 0.92 | 0.28 | 0.60 | 0.226 | 12.00 h |
@@ -258,7 +258,7 @@ print(TideSystem.with_moon("rock").validate())
 | `animate.py` | Draws the animations and every figure the app shows. |
 | `test_*.py` | The pytest suite (120 tests): the model and its validation targets, the readouts, the resonance, the figures, and the app run through Streamlit's test harness. |
 | `requirements.txt`, `conda/environment.yml` | Dependencies for pip (also what Streamlit Cloud uses) and for conda. |
-| `.github/workflows/` | CI: lint and run the tests on every push. |
+| `.github/workflows/tests.yml` | CI: lint and run the tests on Python 3.10 and 3.14 (the live app's version) on every push. |
 | `ANIMATIONS.md` | The rendered animations, with a legend for how to read them. |
 | `proposal.md` | The original one-page proposal. |
 | `plan_of_work.md` | The detailed plan for finishing: gaps, schedule, risks. |
@@ -332,8 +332,9 @@ physical constants from NASA's fact sheets (Williams) and CODATA ("Newtonian Con
 Gravitation"). [data/README.md](data/README.md) describes every data file.
 
 **Every source is cited in MLA style in [sources/works_cited.md](sources/works_cited.md)**,
-which the parenthetical citations in this README point to. One value still has no source:
-the cheese density of 1.10 g/cm³, the proposal's working figure for a hard cheese.
+which the parenthetical citations in this README point to. The one number that is a
+choice rather than a citation is the cheese density, 1.10 g/cm³, picked for the thought
+experiment.
 
 ## Course deliverables
 
