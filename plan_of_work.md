@@ -3,6 +3,10 @@
 **Atharv Mehendale — 02-120 Programming for Scientists, Fall 2026**
 **Written Friday 30 October 2026. 33 days to demo day.**
 
+> **Replaced on 17 November** by [updated_plan_of_work.md](updated_plan_of_work.md), which
+> carries forward everything still to do and reschedules it to finish by 30 November. This
+> file is kept as the original plan.
+
 This is the working plan for finishing the cheese-Moon tide simulator. It records what is
 still missing against [the proposal](proposal.md), what gets built in what order, and how I
 will know each piece is done. [README.md](README.md) describes what the project *is*; this

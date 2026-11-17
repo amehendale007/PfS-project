@@ -16,7 +16,7 @@ changed.
 - **Live web app** — <https://pfs-project-4flf6ku9whjljgmn59vn2y.streamlit.app/>
 - **More animations** — [ANIMATIONS.md](ANIMATIONS.md)
 - **Original proposal** — [proposal.md](proposal.md)
-- **Plan for the rest** — [plan_of_work.md](plan_of_work.md)
+- **Plan for the rest** — [updated_plan_of_work.md](updated_plan_of_work.md) (17 Nov; the original is [plan_of_work.md](plan_of_work.md))
 
 ## The question
 
@@ -261,7 +261,8 @@ print(TideSystem.with_moon("rock").validate())
 | `.github/workflows/tests.yml` | CI: lint and run the tests on Python 3.10 and 3.14 (the live app's version) on every push. |
 | `ANIMATIONS.md` | The rendered animations, with a legend for how to read them. |
 | `proposal.md` | The original one-page proposal. |
-| `plan_of_work.md` | The detailed plan for finishing: gaps, schedule, risks. |
+| `plan_of_work.md` | The original plan (30 Oct): gaps, schedule, risks, definition of done. |
+| `updated_plan_of_work.md` | The current plan (17 Nov): what is left, day by day, to finish by 30 Nov. |
 | `JOURNAL.md` | The readable build journal (checkpoint 2). |
 | `CLAUDE.md` | Notes on the project and its data for Claude Code sessions. |
 | `data/` | Every data file the code reads (the NOAA water levels and harmonic constituents, and the Cartwright and Edden coefficients), with `data/raw/` holding the untouched NOAA downloads. [data/README.md](data/README.md) describes each file. |
@@ -350,20 +351,15 @@ experiment.
 
 ## Plan of work
 
-The plan written on 30 October — what was missing against the proposal, the order it gets
-built in, the resonance model worked out, the risk register and the definition of done — is
-in **[plan_of_work.md](plan_of_work.md)**. The shape of it:
+The plan written on 30 October is kept in [plan_of_work.md](plan_of_work.md). Weeks 1–3 of it
+are done. On 17 November it was replaced by
+**[updated_plan_of_work.md](updated_plan_of_work.md)**, which carries forward everything left
+and reschedules it so that **everything, video included, is finished by Monday 30 November**,
+a day before the course deadline:
 
-| Week | Dates | Focus | Hours | Gate |
-|---|---|---|---|---|
-| 1 | Oct 30 – Nov 6 | Foundation: tests, CI, refactor | ~8 | CI green; `main.py` has no physics |
-| 2 | Nov 6 – Nov 13 | Build the interactive app | ~12 | Every control works locally |
-| 3 | Nov 13 – Nov 20 | Deploy; the basin resonance model | ~10 | **URL live (course deadline)** |
-| 4 | Nov 20 – Nov 27 | Survivability, polish, write-up | ~8 | `v1.0` tagged |
-| 5 | Nov 27 – Dec 1 | The demo | ~5 | **Video recorded (course deadline)** |
-
-**Where it stands (17 November):** weeks 1–3 are done except task 3.3 (confirming the
-datum and time zone, then comparing phases). Tests and CI, the refactor, the app, the deploy
-and the resonance model are all in. Left: 3.3, the survivability check (4.1), the past-tense
-README rewrite and polish (4.2–4.3), the `v1.0` tag, and the video. The critical path from
-here is **record the video**; everything else is upside.
+| Dates | Focus | Gate |
+|---|---|---|
+| Nov 18–20 | Datum and time zone, M2 phase; can a cheese Moon survive? | The science is finished |
+| Nov 21–23 | README in the past tense, video script, polish | Code freeze (Mon 23 Nov) |
+| Nov 24–29 | Dry run, record the video, tag `v1.0`, rehearse, submit | **Everything done (Sun 29 Nov)** |
+| Mon 30 Nov | Held empty as a margin | **Hard finish** |
