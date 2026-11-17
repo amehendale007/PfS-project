@@ -28,7 +28,9 @@ of spring and neap tides, and the tidal range over a year.
 
 ## The answer so far
 
-A cheese Moon pulls weakly enough that **the Sun takes over**.
+In equilibrium theory, a cheese Moon pulls weakly enough that **the Sun takes over**. At
+The Battery itself it is much closer than that, because New York Harbour boosts the Moon's
+rhythm more than the Sun's: see [At the real coast](#at-the-real-coast) below.
 
 The lunar-to-solar tidal force ratio falls from 2.17 to 0.72, which crosses 1 — the Sun
 becomes the stronger tide-raiser. The consequence is a change in the *rhythm* of the
@@ -48,6 +50,45 @@ because that period is set by how fast the Earth turns under the Moon rather tha
 hard the Moon pulls. What changes is which constituent is the largest one. The spring-neap
 cycle also barely moves, from 14.77 days to 14.83, because a lighter Moon takes only
 slightly longer to complete an orbit.
+
+### At the real coast
+
+Everything above is the equilibrium tide: an ocean covering the whole Earth that rises the
+instant it is pulled. The real tide at The Battery is four to five times bigger, and the
+harbour amplifies the Moon's 12.42 h tide more than the Sun's 12.00 h one
+([The harbour's resonance](#the-harbours-resonance) shows how this was measured and
+fitted). Running each Moon through the coast three ways, from the most idealised to the
+most empirical, gives each Moon's spring range at The Battery as a share of today's, and
+which body raises the bigger tide:
+
+| Moon | Equilibrium tide | Fitted resonance | Scaled from NOAA's measured tides |
+|---|---|---|---|
+| iron | 193% · Moon | 202% · Moon | 214% · Moon |
+| **rock (today)** | **0.45 m · Moon** | **1.96 m · Moon** | **1.60 m · Moon** |
+| **cheese** | **54% · Sun** | **50% · Sun** | **44% · Moon** |
+| ice | 50% · Sun | 46% · Sun | 39% · Moon |
+| no mass at all | 32% · Sun | 25% · Sun | 16% · Sun |
+| *the Sun wins below* | *1.54 g/cm³* | *1.12 g/cm³* | *0.64 g/cm³* |
+
+The "measured" column needs no model of the harbour at all. A coast answers each frequency
+in proportion to how hard it is pushed, so a cheese Moon's M2 at The Battery is NOAA's
+0.671 m times the cheese Moon's mass (0.33 of the real Moon's), 0.221 m, while S2 stays
+at NOAA's 0.128 m.
+
+Two things follow.
+
+- **The range shrinks further at the coast**, as the plan predicted: 54% of today's in
+  equilibrium theory, 50% with the resonance and 44% on the measured tides. A cheese Moon's
+  tide is more the Sun's, and the coast amplifies the Sun's tide least.
+- **But the Sun has a harder time taking over.** The density below which the Sun's tide is
+  the bigger one falls from 1.54 g/cm³ to 1.12 with the fitted resonance, which makes a
+  cheese Moon (1.10) a dead heat: 0.24 m against the Sun's 0.25 m, and neap tides all but
+  gone. On the measured tides it falls to 0.64 g/cm³, so a cheese Moon still wins at
+  The Battery, 0.22 m against 0.13 m, and high water keeps the Moon's 12.42 h rhythm.
+
+The fitted resonance overestimates S2 (see below), so the measured column is the one to
+believe about which body wins. In short, a cheese Moon hands the equilibrium tide to the
+Sun, but in New York Harbour it would most likely still set the time of high water.
 
 ## How I know it's right
 
@@ -74,12 +115,12 @@ the theory says it should.
 
 Comparing one year of observed hourly water levels at The Battery with the model:
 
-| Quantity | NOAA published | Fit to the 2024 data | This model |
-|---|---|---|---|
-| Dominant period | — | 12.42 h | 12.42 h |
-| M2 amplitude | 0.671 m | 0.647 m | 0.154 m |
-| S2 amplitude | 0.128 m | 0.127 m | 0.071 m |
-| M2/S2 ratio | 5.24 | 5.09 | 2.17 |
+| Quantity | NOAA published | Fit to the 2024 data | This model | Model + fitted resonance |
+|---|---|---|---|---|
+| Dominant period | — | 12.42 h | 12.42 h | 12.42 h |
+| M2 amplitude | 0.671 m | 0.647 m | 0.154 m | 0.735 m |
+| S2 amplitude | 0.128 m | 0.127 m | 0.071 m | 0.247 m |
+| M2/S2 ratio | 5.24 | 5.09 | 2.17 | 2.97 |
 
 The periods match exactly and my harmonic fit reproduces NOAA's published amplitudes to
 within 4%, which says the data handling is sound. The amplitudes from the model are about
@@ -87,8 +128,77 @@ four times too small, and that gap is real physics rather than a bug: equilibriu
 describes the shape the ocean would take if it could respond instantly and there were no
 continents. Real tides at The Battery are amplified because New York Harbour and the
 shelf behind it resonate near the semidiurnal period, and resonance favours M2 over S2,
-which is why the observed M2/S2 ratio is 5.24 against the model's 2.17. Adding a simple
-basin model is the next direction named in the proposal.
+which is why the observed M2/S2 ratio is 5.24 against the model's 2.17.
+
+The last column puts that explanation to the test. With the harbour's resonance fitted, the
+model's M2 comes within 10% of NOAA's, and that 10% comes from the model keeping the Moon on
+the equator (below). The M2/S2 ratio moves from 2.17 to 2.97, about a quarter of the way to
+5.24. The rest of the gap is S2, which the resonance overestimates for reasons that look
+like the radiational tide rather than the basin.
+
+## The harbour's resonance
+
+![How much New York Harbour amplifies each semidiurnal tide](figures/resonance.png)
+
+Dividing each tide NOAA measures at The Battery by the height equilibrium theory gives it
+there gives that tide's *admittance*, how many times the coast amplifies it. If a resonance
+is responsible, admittance has to change smoothly with frequency, and it does: from about 6
+for the slower lunar tides to 2 for S2. The equilibrium heights are from the Cartwright &
+Edden (1973) tables of the tide-generating potential, times cos² 40.7°:
+
+| Tide | Speed (°/h) | NOAA (m) | Equilibrium (m) | Admittance | Resonance predicts | Error |
+|---|---|---|---|---|---|---|
+| 2N2 | 27.895 | 0.0219 | 0.0036 | 6.16 | 7.16 | +16% |
+| MU2 | 27.968 | 0.0229 | 0.0043 | 5.34 | 6.96 | +30% |
+| **N2** | 28.440 | 0.1561 | 0.0269 | **5.81** | 5.81 | fitted |
+| NU2 | 28.513 | 0.0259 | 0.0051 | 5.08 | 5.66 | +11% |
+| **M2** | 28.984 | 0.6709 | 0.1403 | **4.78** | 4.78 | fitted |
+| L2 | 29.528 | 0.0229 | 0.0040 | 5.78 | 4.01 | −30% |
+| T2 | 29.959 | 0.0119 | 0.0038 | 3.12 | 3.54 | +14% |
+| S2 | 30.000 | 0.1280 | 0.0653 | 1.96 | 3.50 | **+79%** |
+| K2 | 30.082 | 0.0360 | 0.0178 | 2.03 | 3.42 | **+69%** |
+
+**The model** (`Basin` in `objects.py`) is a damped, driven harmonic oscillator for the
+harbour and the shelf in front of it,
+
+    gain(ω) = 1 / √( (1 − (ω/ω₀)²)² + (ω / (Q·ω₀))² )
+
+with two free parameters, the resonant frequency ω₀ and the quality factor Q. It is fitted
+to the two biggest lunar tides, M2 and N2, and the fit is exact: with two points the
+equations reduce to a closed form (`Basin.through`), so no optimiser is involved. The result
+is a resonance at **13.48 h** (26.71 °/h) with **Q = 9.86**. The other seven tides are held
+out as the test.
+
+**The test passes for the Moon's tides and fails for the Sun's.** The four held-out lunar
+tides come within about 30%, and T2 within 14%, but S2 comes out 79% too big and K2 69%.
+The data itself points to the reason. T2 and S2 are one cycle a *year* apart, yet NOAA's
+S2 is amplified 2.0 times and T2 3.1 times. Wherever a single resonance sat, it would need a
+Q of about 350 to split them that far, and it would then amplify both of them more than a
+hundred times rather than two or three (the fitted one has Q = 9.9). So a basin can't be
+the reason. Something acting at exactly two cycles per solar day holds S2 down, and the likeliest cause is the **radiational tide**, the part of S2 raised by
+the daily heating of the air and sea rather than by gravity. That is why the fit uses M2
+and N2 (purely lunar, purely gravitational), and why the "measured" column above, which
+keeps NOAA's real S2, is the one to believe about which body wins.
+
+**Caveats, stated rather than hidden:**
+
+- **One oscillator is a crude model of a real harbour.** The fair claim is that one
+  resonance explains most of how the lunar tides' amplification changes with frequency,
+  not that this is how New York Harbour works. It also accounts for only about a third of
+  the delay NOAA measures between the tides' peaks: it has M2 peaking 7.1° after N2 and S2
+  8.2° after M2, where NOAA measures 17.7° and 24.7°. That delay, the "age of the tide",
+  belongs to the whole ocean's response, and one local oscillator doesn't represent it.
+- **The model's equilibrium M2 is about 10% bigger than Cartwright and Edden's**, because
+  it keeps the Moon on the equator. The real Moon swings up to about 28° either side, which
+  moves part of its twice-daily tide into the once-daily tides; about cos⁴(23.4°/2) of it
+  stays twice-daily. The "fitted resonance" numbers inherit this 10%. Lunar-to-solar ratios
+  and crossover densities hardly change, because the model overstates the Sun's tide by
+  almost as much (8%).
+- **The "measured" column assumes the harbour answers a weaker tide in the same
+  proportion.** Friction in shallow water bends that a little.
+- The plan of work's first pass at this table used Doodson's coefficients without their
+  normalisation, which made every admittance about six times too small. It said to
+  re-check them before relying on them, and the numbers here are the re-checked ones.
 
 ## How to run it
 
@@ -104,14 +214,15 @@ conda env create -f conda/environment.yml && conda activate pfs-tides
 Then, from the repository root:
 
 ```sh
-python3 main.py              # run the checks, compare all materials, save figures/tides.png
+python3 main.py              # run the checks, compare all materials, fit the harbour's
+                             # resonance, save figures/tides.png and figures/resonance.png
 python3 main.py iron         # same, with iron as the material shown against the real Moon
 
 python3 animate.py           # animate rock vs cheese, 15 days -> figures/tide_cheese.gif
 python3 animate.py iron --days 8
 python3 animate.py cheese --show    # play it live instead of saving to a file
 
-streamlit run app.py         # open the simulator in a browser (so far, the four controls, the readout strip, the comparison view and the tide over time)
+streamlit run app.py         # open the simulator in a browser
 ```
 
 `animate.py` also takes `--step` (hours per frame), `--fps`, `--dpi`, `--out` and
@@ -136,8 +247,8 @@ print(TideSystem.with_moon("rock").validate())
 | File | What it is |
 |---|---|
 | `objects.py` | The model. Every object the simulator needs, and no printing or plotting. |
-| `analysis.py` | Measurements on a tide series: dominant period, spring and neap ranges, constituent fits, and the app's readouts. |
-| `main.py` | Runs the four checks, compares the materials, compares against the NOAA data. |
+| `analysis.py` | Measurements on a tide series: dominant period, spring and neap ranges, constituent fits, the app's readouts, and each Moon's tide at the real coast. |
+| `main.py` | Runs the four checks, compares the materials, compares against the NOAA data, fits and tests the harbour's resonance. |
 | `animate.py` | Draws the animations. |
 | `ANIMATIONS.md` | The rendered animations, with a legend for how to read them. |
 | `proposal.md` | The original one-page proposal. |
@@ -157,7 +268,11 @@ Inside `objects.py`:
   the height at one site, and the lunar and solar parts separately.
 - `TideSystem` — an Earth, a Moon and a Sun together, with `tide_at`, `force_ratio`,
   `m2_period`, `spring_neap_days` and `validate()`.
-- `Observations` and `HarmonicTable` — loaders for the two NOAA files.
+- `Observations` and `HarmonicTable` — loaders for the two NOAA files. `HarmonicTable.admittances()`
+  divides each semidiurnal tide by its equilibrium height (`equilibrium_amplitude`, from the
+  Cartwright & Edden tables).
+- `Basin` — a harbour as one damped, driven oscillator: `gain()`, `lag()`, the exact two-point
+  fit `through()`, `at_the_battery()`, and `tide_at()` for the tide on that coast.
 
 ## The model, and what it assumes
 
@@ -174,6 +289,7 @@ The simplifications, all of which are worth knowing when reading the output:
 
 - The ocean responds instantly and covers the whole Earth. No continents, no friction, no
   resonance — this is why the modelled amplitudes are about four times too small.
+  [The harbour's resonance](#the-harbours-resonance) adds one back for The Battery.
 - The Moon and the Sun are treated as moving in Earth's equatorial plane, so the daily
   inequality between successive high tides (the K1 and O1 tides) does not appear.
 - Circular orbits, so there is no N2 tide from the Moon's changing distance.
@@ -183,11 +299,9 @@ The simplifications, all of which are worth knowing when reading the output:
 
 ## Where this is going
 
-1. A basin model, so that a solar-dominated tide can be run through a resonance and
-   compared with the real coastline rather than an idealised ocean.
-2. Whether a cheese Moon could survive its own gravity at all. `Body.central_pressure`
-   already gives 0.51 GPa at the centre of a cheese Moon against 4.71 GPa for rock, which
-   is the start of that question.
+The direction from the proposal still open is whether a cheese Moon could survive its own
+gravity at all. `Body.central_pressure` already gives 0.51 GPa at the centre of a cheese
+Moon against 4.71 GPa for rock, which is the start of that question.
 
 ## Data
 

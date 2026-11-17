@@ -9,6 +9,8 @@ but not in distance.
 build_figure() does all the drawing, and both this script and app.py call it.
 draw_time_series() draws the app's other figure: the tide against time for both
 Moons, optionally with the chosen Moon's tide split into its lunar and solar parts.
+draw_admittance() draws the third: how much New York Harbour amplifies each tide,
+against the one-oscillator resonance fitted to it (objects.Basin).
 
 Run: python3 animate.py                 (rock vs cheese, saves figures/tide_cheese.gif)
      python3 animate.py iron --days 8
@@ -23,7 +25,7 @@ import os
 import matplotlib
 import numpy as np
 
-from objects import MATERIALS, THE_BATTERY, TideSystem
+from objects import FIT_ON, MATERIALS, THE_BATTERY, TideSystem
 
 ORBIT_RADIUS = 2.35         # where the Moon is drawn, in Earth radii (not to scale)
 SUN_RADIUS = 3.05           # where the Sun glyph sits
@@ -234,6 +236,70 @@ def draw_time_series(system_a, system_b, site, days, parts=False, hour=None, fig
         if hour is not None:
             ax.axvline(hour / 24, color="#d62728", lw=1.0, label="_hour")
     fig.axes[-1].set_xlabel("days since new Moon")
+    fig.tight_layout()
+    return fig
+
+
+ADMITTANCE_FIGSIZE = (5.8, 4.3)     # inches
+# Where each constituent's name sits beside its point, in points: some are only
+# 0.04 degrees/hour apart.
+LABEL_OFFSETS = {"2N2": (-5, 5, "right"), "MU2": (-5, -11, "right"), "N2": (0, 7, "center"),
+                 "NU2": (5, -11, "left"), "M2": (0, -14, "center"), "L2": (0, 7, "center"),
+                 "T2": (-5, 4, "right"), "S2": (-6, -9, "right"), "K2": (5, 3, "left")}
+
+
+def speed_to_period(x):
+    """Degrees per hour to hours, and back again (it is its own inverse). Matplotlib
+    asks for 0 while laying out the period axis, which has no period."""
+    x = np.asarray(x, dtype=float)
+    with np.errstate(divide="ignore"):
+        return 360 / x
+
+
+def draw_admittance(basin, admittances, speeds, system=None, fig=None):
+    """Observed over equilibrium amplitude (the admittance) of each semidiurnal tide
+    at The Battery, against speed, with basin's gain curve through them.
+
+    The tides basin was fitted to (objects.FIT_ON) are filled, the held-out ones
+    hollow. If system is given, its lunar and solar tides' speeds are marked with
+    the gain each one gets. fig is an empty Figure to draw into (see build_figure);
+    left out, it is a new pyplot figure. Returns the figure.
+    """
+    if fig is None:
+        import matplotlib.pyplot as plt
+        fig = plt.figure(figsize=ADMITTANCE_FIGSIZE)
+    ax = fig.subplots()
+
+    w = np.linspace(25.0, 31.0, 600)
+    ax.plot(w, basin.gain(w), color="#5a5a5a", lw=1.6,
+            label=f"one resonance: {basin.resonant_period:.2f} h, Q = {basin.q:.1f}")
+    for name, value in admittances.items():
+        fitted = name in FIT_ON
+        ax.plot(speeds[name], value, "o", ms=6.5, mec="black", mew=1.2,
+                mfc="black" if fitted else "white", zorder=3)
+        dx, dy, ha = LABEL_OFFSETS.get(name, (0, 7, "center"))
+        ax.annotate(name, (speeds[name], value), xytext=(dx, dy), textcoords="offset points",
+                    ha=ha, fontsize=8)
+    # Empty plots, for the legend only.
+    ax.plot([], [], "o", mec="black", mfc="black", label="NOAA, used for the fit")
+    ax.plot([], [], "o", mec="black", mfc="white", label="NOAA, held out as a test")
+
+    if system is not None:
+        for speed, color, name, ha in ((360 / system.m2_period, LUNAR_COLOR, "Moon's", "right"),
+                                       (360 / system.s2_period, SOLAR_COLOR, "Sun's", "left")):
+            ax.axvline(speed, color=color, lw=1.2, ls="--", zorder=1)
+            ax.annotate(f"{name} tide\n×{float(basin.gain(speed)):.2f}", (speed, 10.4),
+                        xytext=(-4 if ha == "right" else 4, 0), textcoords="offset points",
+                        ha=ha, va="top", fontsize=8.5, color=color)
+
+    ax.set_xlim(w[0], w[-1])
+    ax.set_ylim(0, 10.8)
+    ax.set_xlabel("speed (degrees per hour)")
+    ax.set_ylabel("amplification (observed ÷ equilibrium)")
+    top = ax.secondary_xaxis("top", functions=(speed_to_period, speed_to_period))
+    top.set_xlabel("period (hours)", fontsize=9)
+    ax.grid(alpha=0.25)
+    ax.legend(loc="lower left", fontsize=8, frameon=False)
     fig.tight_layout()
     return fig
 

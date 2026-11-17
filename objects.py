@@ -10,6 +10,13 @@ import the same physics:
     cheese = TideSystem.with_moon("cheese")
     t = np.arange(30 * 24, dtype=float)              # hours from the epoch
     height = cheese.tide_at(THE_BATTERY, t)          # metres
+
+The equilibrium tide is what an ocean covering the whole Earth would do. A real
+coast amplifies it, by more at some frequencies than at others, and Basin models
+that with one damped oscillator fitted to NOAA's tides at The Battery:
+
+    harbour = Basin.at_the_battery()
+    height = harbour.tide_at(cheese, THE_BATTERY, t)  # metres, at the real coast
 """
 import csv
 import math
@@ -26,6 +33,17 @@ MOON_RADIUS, MOON_DISTANCE = 1.7374e6, 3.844e8          # m, m
 MOON_PERIOD_DAYS = 27.3217                              # sidereal month, real Moon
 SUN_MASS, SUN_DISTANCE, YEAR_DAYS = 1.989e30, 1.496e11, 365.2564
 SIDEREAL_DAY_H = 23.9345
+
+# The semidiurnal tides the harbour's response is measured with: each one's amplitude
+# H in the Cartwright & Edden (1973) tables of the tide-generating potential (as
+# shipped with pyTMD, pyTMD/data/cte1973_tab.txt). L2's H is printed negative there,
+# which only shifts its phase by 180 degrees. equilibrium_amplitude() turns H into metres.
+CARTWRIGHT_EDDEN_H = {
+    "2N2": 0.01601, "MU2": 0.01932, "N2": 0.12099, "NU2": 0.02298, "M2": 0.63192,
+    "L2": 0.01786, "T2": 0.01720, "S2": 0.29400, "K2": 0.07996,
+}
+# Basin.at_the_battery() is fitted to these two; the other seven are held out to test it.
+FIT_ON = ("M2", "N2")
 
 # Validation targets from the proposal, for TideSystem.validate().
 TARGETS = {
@@ -66,6 +84,17 @@ class Site:
 
 
 THE_BATTERY = Site("The Battery, NY", 40.70, -74.02)
+
+
+def equilibrium_amplitude(name, latitude):
+    """Height (m) of one semidiurnal constituent of the equilibrium tide at this latitude.
+
+    3 sqrt(5 / 96 pi) turns Cartwright and Edden's normalised H into the height of
+    the degree-2, order-2 tide at the equator, and cos² latitude is how a
+    twice-daily tide shrinks towards the poles. M2 comes to 0.244 m at the equator.
+    """
+    return (CARTWRIGHT_EDDEN_H[name] * 3 * math.sqrt(5 / (96 * math.pi))
+            * math.cos(math.radians(latitude))**2)
 
 
 @dataclass
@@ -340,3 +369,106 @@ class HarmonicTable:
         for name, a in self.amplitudes.items():
             out += a * np.cos(np.radians(self.speeds[name] * t - self.phases_gmt[name]))
         return out
+
+    def admittances(self, site=THE_BATTERY, names=tuple(CARTWRIGHT_EDDEN_H)):
+        """How many times bigger each tide is here than the equilibrium tide: observed
+        amplitude over equilibrium_amplitude(), one number per constituent name."""
+        return {name: self.amplitudes[name] / equilibrium_amplitude(name, site.latitude)
+                for name in names}
+
+
+@dataclass(frozen=True)
+class Basin:
+    """A harbour and the shelf behind it, as one damped oscillator driven by the tide.
+
+    The real coast doesn't take on the equilibrium tide: it amplifies it, by a
+    different amount at each frequency, and the response rises some way behind
+    the pull that drives it. gain() is the amplification of a damped, driven
+    harmonic oscillator,
+
+        gain(w) = 1 / sqrt((1 - (w/w0)^2)^2 + (w / (Q w0))^2)
+
+    and lag() is how far behind it rises. Both depend on the forcing's speed w
+    (degrees/hour). At zero speed the gain is 1 and the lag 0, so the steady part
+    of the tide passes through unchanged. At resonance, w = w0, the gain is Q.
+    """
+    resonant_speed: float        # w0, degrees/hour
+    q: float                     # quality factor: the higher, the sharper the resonance
+
+    @property
+    def resonant_period(self):
+        """Hours."""
+        return 360 / self.resonant_speed
+
+    def gain(self, speed):
+        """How many times the basin amplifies a tide of this speed (degrees/hour)."""
+        r = np.asarray(speed, dtype=float) / self.resonant_speed
+        return 1 / np.sqrt((1 - r**2)**2 + (r / self.q)**2)
+
+    def lag(self, speed):
+        """Phase lag (degrees) of the response: 0 well below resonance, 90 at it,
+        heading for 180 above it."""
+        r = np.asarray(speed, dtype=float) / self.resonant_speed
+        return np.degrees(np.arctan2(r / self.q, 1 - r**2))
+
+    @classmethod
+    def through(cls, speed_a, gain_a, speed_b, gain_b):
+        """The one basin with gain_a at speed_a and gain_b at speed_b.
+
+        Write x = 1/w0² and y = 1/(Q w0)². Each point says 1/g² = (1 - w² x)² + w² y,
+        that is (1/g² - 1)/w² = -2x + w² x² + y. Subtracting one point's equation
+        from the other's cancels x and y, leaving
+        x² = [(1/g_b² - 1)/w_b² - (1/g_a² - 1)/w_a²] / (w_b² - w_a²), so the fit is
+        exact and needs no optimiser. It fails only if no damped oscillator passes
+        through both points.
+        """
+        def side(speed, gain):
+            return (1 / gain**2 - 1) / speed**2
+        x2 = (side(speed_b, gain_b) - side(speed_a, gain_a)) / (speed_b**2 - speed_a**2)
+        if x2 <= 0:
+            raise ValueError("no damped oscillator has these two gains")
+        x = math.sqrt(x2)
+        y = side(speed_a, gain_a) + 2 * x - speed_a**2 * x2
+        if y <= 0:
+            raise ValueError("no damped oscillator has these two gains")
+        resonant_speed = 1 / math.sqrt(x)
+        return cls(resonant_speed, 1 / (resonant_speed * math.sqrt(y)))
+
+    @classmethod
+    def at_the_battery(cls, table=None):
+        """New York Harbour, fitted to the admittance of M2 and N2 at The Battery.
+
+        Those two are the largest semidiurnal tides there, and both are raised by
+        the Moon alone. The Sun's S2 also gets a share of its height from daily
+        heating of the air and sea (the radiational tide), not from gravity, so
+        it would be a poor tide to fit a gravitational response to.
+        """
+        table = table or HarmonicTable.load()
+        a = table.admittances(THE_BATTERY, FIT_ON)
+        (name_a, name_b) = FIT_ON
+        return cls.through(table.speeds[name_a], a[name_a], table.speeds[name_b], a[name_b])
+
+    def parts_at(self, system, site, t_hours):
+        """{"moon": ..., "sun": ...} tide heights (m) at a site on this coast.
+
+        Each body's equilibrium tide at the site (Ocean.contributions) is a steady
+        part, k (0.75 cos² latitude - 0.5), plus a twice-daily wave of height
+        0.75 k cos² latitude, where k is the body's tide_scale. The basin passes the
+        steady part straight through, and amplifies the wave by gain() and delays
+        it by lag() at that body's own twice-daily speed: M2's for the Moon, S2's
+        for the Sun.
+        """
+        t = np.asarray(t_hours, dtype=float)
+        cos2 = math.cos(math.radians(site.latitude))**2
+        angle = system.earth.site_angle(site, t)
+        out = {}
+        for body in (system.moon, system.sun):
+            speed = 360 / system.semidiurnal_period(body)
+            wave = 0.75 * body.tide_scale * cos2 * self.gain(speed)
+            phase = 2 * (angle - body.angle(t)) - math.radians(self.lag(speed))
+            out[body.name] = body.tide_scale * (0.75 * cos2 - 0.5) + wave * np.cos(phase)
+        return out
+
+    def tide_at(self, system, site, t_hours):
+        """Total tide height (m) at a site on this coast."""
+        return sum(self.parts_at(system, site, t_hours).values())

@@ -11,8 +11,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from analysis import dominant_period, fit_m2_s2, spring_neap
-from objects import MATERIALS, TARGETS, THE_BATTERY, HarmonicTable, Observations, TideSystem
+from analysis import COAST_MODELS, at_the_coast, dominant_period, fit_m2_s2, ranges, spring_neap
+from animate import draw_admittance
+from objects import (FIT_ON, MATERIALS, TARGETS, THE_BATTERY, Basin, HarmonicTable, Observations,
+                     TideSystem)
 
 
 def main():
@@ -36,7 +38,8 @@ def main():
 
     print("\nComparison with NOAA data (The Battery, 2024)")
     observed = Observations.load()
-    harcon = HarmonicTable.load().amplitudes
+    table = HarmonicTable.load()
+    harcon = table.amplitudes
     m2_obs, s2_obs = fit_m2_s2(observed.times, observed.levels)
     m2_mod, s2_mod = fit_m2_s2(t, real_total)
     print(f"  dominant period: observed {dominant_period(observed.levels):.2f} h")
@@ -44,6 +47,8 @@ def main():
     print(f"  S2 amplitude (m): NOAA {harcon['S2']:.3f}  fit to data {s2_obs:.3f}  model {s2_mod:.3f}")
     print(f"  M2/S2 ratio:      NOAA {harcon['M2'] / harcon['S2']:.2f}   model {m2_mod / s2_mod:.2f}"
           "  (the gap is basin resonance, which equilibrium theory ignores)")
+
+    resonance(real, table)
 
     material = MATERIALS.get(choice, MATERIALS["cheese"])
     other_total = TideSystem.with_moon(material.name).tide_at(THE_BATTERY, t)
@@ -68,6 +73,46 @@ def main():
     os.makedirs("figures", exist_ok=True)
     fig.savefig("figures/tides.png", dpi=120)
     print("\nSaved figures/tides.png")
+
+    fig = draw_admittance(Basin.at_the_battery(table), table.admittances(), table.speeds, real)
+    fig.savefig("figures/resonance.png", dpi=120)
+    print("Saved figures/resonance.png")
+
+
+def resonance(real, table):
+    """Fit the harbour's resonance to M2 and N2, test it on the other seven
+    semidiurnal tides, and run every Moon through it (plan of work, task 3.2)."""
+    basin = Basin.at_the_battery(table)
+    admittance = table.admittances()
+    print(f"\nBasin resonance, fitted to {' and '.join(FIT_ON)} at The Battery")
+    print(f"  resonant period {basin.resonant_period:.2f} h "
+          f"({basin.resonant_speed:.2f} degrees/h), Q = {basin.q:.2f}")
+    print("  tide   speed   observed/equilibrium   resonance   error")
+    for name, observed in admittance.items():
+        predicted = float(basin.gain(table.speeds[name]))
+        role = "fitted" if name in FIT_ON else f"{100 * (predicted / observed - 1):+5.0f}%"
+        print(f"  {name:4s}  {table.speeds[name]:6.3f}  {observed:15.2f}  {predicted:15.2f}   {role}")
+
+    coast = at_the_coast(real, basin, table, THE_BATTERY)
+    ratio = {model: tides["moon"] / tides["sun"] for model, tides in coast.items()}
+    print(f"  M2/S2: equilibrium {ratio['equilibrium']:.2f}, with the resonance "
+          f"{ratio['resonance']:.2f}, NOAA {ratio['measured']:.2f}")
+    m2, s2, n2 = (table.speeds[n] for n in ("M2", "S2", "N2"))
+    for (a, b), (sa, sb) in ((("N2", "M2"), (n2, m2)), (("M2", "S2"), (m2, s2))):
+        print(f"  {b} peaks {float(basin.lag(sb) - basin.lag(sa)):.1f} degrees after {a} "
+              f"(NOAA: {table.phases_gmt[b] - table.phases_gmt[a]:.1f})")
+
+    print("\nAt The Battery: Moon's tide (M2) / Sun's tide (S2), spring range, share of today's")
+    print("Material  " + "".join(f"{model:>30s}" for model in COAST_MODELS))
+    today = {model: ranges(tides)[0] for model, tides in coast.items()}
+    for material in MATERIALS.values():
+        rows = at_the_coast(TideSystem.with_moon(material.name), basin, table, THE_BATTERY)
+        cells = [f"{t['moon']:.3f} / {t['sun']:.3f}  {ranges(t)[0]:5.3f} m {ranges(t)[0] / today[m]:4.0%}"
+                 for m, t in rows.items()]
+        print(f"{material.label:8s}  " + "".join(f"{cell:>30s}" for cell in cells))
+    rock = MATERIALS["rock"].density
+    print("  the Sun's tide is the bigger one for any Moon less dense than "
+          + ", ".join(f"{rock / ratio[m]:.2f} g/cm3 ({m})" for m in COAST_MODELS))
 
 
 if __name__ == "__main__":

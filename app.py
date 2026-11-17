@@ -22,20 +22,42 @@ The readout strip (task 2.4) sits above both views: six numbers for the chosen
 Moon, each with the real Moon's value under it. When the Sun takes over the tide
 the dominant period flips from 12.42 h to 12.00 h, its label turns orange and a
 banner says what that means.
+
+The last section (task 3.2) takes the tide to the real coast. New York Harbour
+resonates, so it amplifies the Moon's twice-daily tide more than the Sun's. A
+figure shows that amplification, and a table gives the chosen Moon's tide at
+The Battery three ways: equilibrium, through the fitted resonance (objects.Basin),
+and scaled from NOAA's measured tides.
 """
 import math
 
 import streamlit as st
 from matplotlib.figure import Figure
 
-from analysis import readouts
-from animate import (FIGSIZE, PARTS_FIGSIZE, SERIES_FIGSIZE, build_figure, draw_time_series,
-                     fixed_scale, latitude_label)
-from objects import MATERIALS, THE_BATTERY, Site, TideSystem
+from analysis import at_the_coast, ranges, readouts
+from animate import (ADMITTANCE_FIGSIZE, FIGSIZE, PARTS_FIGSIZE, SERIES_FIGSIZE, build_figure,
+                     draw_admittance, draw_time_series, fixed_scale, latitude_label)
+from objects import FIT_ON, MATERIALS, THE_BATTERY, Basin, HarmonicTable, Site, TideSystem
 
 CUSTOM = "custom"
 REAL = TideSystem.with_moon("rock")
 DOMINANT = "Dominant period"
+
+
+# The rows of the coast table, in at_the_coast()'s order, and how each reads in a sentence.
+COAST_ROWS = {
+    "equilibrium": ("Equilibrium", "in the equilibrium tide"),
+    "resonance": ("Fitted resonance", "with the fitted resonance"),
+    "measured": ("NOAA measured", "on NOAA's measured tides"),
+}
+NBSP = "\u00a0"                     # keeps a number on the same line as its unit
+
+
+@st.cache_data
+def the_battery():
+    """NOAA's harmonic constants for The Battery, and the harbour's resonance fitted to them."""
+    table = HarmonicTable.load()
+    return table, Basin.at_the_battery(table)
 
 
 def hours(period):
@@ -171,3 +193,89 @@ if parts:
     st.caption(f"The Sun's part is the bigger one for any Moon less dense than "
                f"{crossover:.2f} g/cm³. Yours is {density:.2f} g/cm³, so the "
                f"{'Sun' if system.force_ratio < 1 else 'Moon'} wins.")
+
+st.header("At the real coast")
+st.markdown("Everything above is the **equilibrium tide**: an ocean that covers the whole Earth "
+            "and rises the instant it is pulled. The real tide at The Battery is four to five "
+            "times bigger, because New York Harbour and the shelf in front of it resonate, and "
+            "the resonance boosts the Moon's 12.42-hour rhythm more than the Sun's 12.00-hour "
+            "one. That cuts both ways for a lighter Moon: more of its tide is the Sun's, so the "
+            "whole tide gains less from the coast, but what the Moon does raise is boosted "
+            "more, so the Sun has a harder time taking over.")
+st.caption(f"This section is always at {THE_BATTERY.name}, whatever the latitude slider says: "
+           f"the resonance and the measured tides belong to this harbour.")
+
+table, harbour = the_battery()
+coast = at_the_coast(system, harbour, table, THE_BATTERY)
+real_coast = at_the_coast(REAL, harbour, table, THE_BATTERY)
+
+figure_cell, table_cell = st.columns([1, 1.2], gap="medium")
+with figure_cell:
+    st.pyplot(draw_admittance(harbour, table.admittances(), table.speeds, system,
+                              fig=Figure(figsize=ADMITTANCE_FIGSIZE)))
+    st.caption(f"Each dot is one of NOAA's tides at The Battery, divided by the equilibrium "
+               f"tide's height for it. The curve is one damped oscillator, fitted to "
+               f"{' and '.join(FIT_ON)} only and tested on the other seven: it rings at "
+               f"{harbour.resonant_period:.2f} hours with Q = {harbour.q:.1f}.")
+
+with table_cell:
+    lines = ["| | Moon's tide | Sun's tide | Spring / neap range | Spring range vs today's | "
+             "High water every |", "|---|---|---|---|---|---|"]
+    for model, (label, _) in COAST_ROWS.items():
+        tides = coast[model]
+        spring, neap = ranges(tides)
+        today, _ = ranges(real_coast[model])
+        period = system.m2_period if tides["moon"] > tides["sun"] else system.s2_period
+        lines.append(f"| **{label}** | {tides['moon']:.2f}{NBSP}m | {tides['sun']:.2f}{NBSP}m | "
+                     f"{spring:.2f}{NBSP}/{NBSP}{neap:.2f}{NBSP}m | {spring / today:.0%} | "
+                     f"{period:.2f}{NBSP}h |")
+    st.markdown("\n".join(lines))
+
+    # The lunar tide grows in step with the Moon's density and the solar tide doesn't,
+    # so the two are equal where the real Moon's lunar-to-solar ratio has come down to 1.
+    rock = MATERIALS["rock"].density
+    crossover = {model: rock * tides["sun"] / tides["moon"] for model, tides in real_coast.items()}
+    st.markdown("The Sun's tide is the bigger one for any Moon less dense than " + ", ".join(
+        f"**{crossover[model]:.2f} g/cm³** {phrase}" for model, (_, phrase) in COAST_ROWS.items())
+        + ".")
+    wins = {phrase: coast[model]["moon"] > coast[model]["sun"]
+            for model, (_, phrase) in COAST_ROWS.items()}
+    if all(wins.values()):
+        verdict = "its tide beats the Sun's every way"
+    elif not any(wins.values()):
+        verdict = "the Sun's tide is the bigger one every way"
+    else:
+        verdict = ("its tide beats the Sun's " + " and ".join(p for p, won in wins.items() if won)
+                   + ", but loses " + " and ".join(p for p, won in wins.items() if not won))
+    st.markdown(f"Yours is {density:.2f} g/cm³, so {verdict}.")
+
+with st.expander("How the three rows are worked out, and how far to trust them"):
+    st.markdown(f"""
+- **Equilibrium**: this simulator's model, with no coast at all. Each body's
+  twice-daily tide is 0.75 k cos² latitude high, k being its tide scale.
+- **Fitted resonance**: both of those, amplified by a damped, driven oscillator,
+  gain(ω) = 1 / √((1 − (ω/ω₀)²)² + (ω/Qω₀)²). It is fitted exactly to the two biggest lunar
+  tides, M2 and N2, giving a resonant period of {harbour.resonant_period:.2f} h and
+  Q = {harbour.q:.1f}. The equilibrium heights come from the Cartwright & Edden (1973) tables.
+- **NOAA measured**: NOAA's M2 at The Battery times your Moon's mass
+  (as a fraction of the real Moon's), and NOAA's S2 as it is. A coast's response to each
+  frequency is in proportion to how hard it is pushed, so this needs no model of the harbour
+  at all, only that proportion.
+
+**The test.** Seven tides were held out of the fit. The resonance predicts the four lunar
+ones to within about 30% and the Sun's T2 to within 14%, but it overshoots the Sun's S2 by
+79% and K2 by 69%. Part of the
+reason is in the data: T2 and S2 are only one cycle a *year* apart, yet S2 is amplified 2.0
+times and T2 3.1 times. A resonance sharp enough to split them that far (a Q of about 350)
+would amplify both of them over a hundred times, so no harbour does this. Something acting
+at exactly two cycles per solar day holds S2 down. The likeliest cause is the radiational tide,
+raised by the daily heating of the air and sea rather than by gravity. That is why the fit
+leaves S2 out, and why the measured row is the one to believe for the Sun's tide.
+
+**The limits.** One oscillator is a crude stand-in for a real harbour: it accounts for only
+about a third of the delay NOAA measures between the peaks of N2, M2 and S2. The model puts
+the Moon and the Sun on the equator, so its equilibrium M2 is about 10% bigger than
+Cartwright and Edden's, and the resonance row inherits that. The measured row assumes the
+harbour would answer a weaker tide in the same proportion, which friction in shallow water
+bends a little.
+""")

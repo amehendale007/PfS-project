@@ -456,6 +456,12 @@ relying on them**):
 | S2 | 30.000 | 12.000 | 0.1280 | **0.303** |
 | K2 | 30.082 | 11.967 | 0.0360 | **0.313** |
 
+> **Re-checked when 3.2 was built (17 November).** These are Doodson's coefficients without
+> their normalisation, so every admittance in this table is about six times too small.
+> Against the Cartwright & Edden (1973) tables, N2 is 5.81, M2 4.78, S2 1.96 and K2 2.03.
+> The shape, a threefold fall from N2 to S2, holds. The README's "The harbour's resonance"
+> section has the corrected table and the results.
+
 Admittance falls by a factor of three across 1.6 °/h. The coast is **not** a flat amplifier —
 it strongly prefers the lower semidiurnal frequencies, which is what a resonance at a period
 somewhat longer than 12.42 h looks like. This also explains, without any new assumption, why

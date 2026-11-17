@@ -6,8 +6,8 @@ import pytest
 from pytest import approx
 from streamlit.testing.v1 import AppTest
 
-from analysis import readouts
-from objects import MATERIALS, THE_BATTERY, Site, TideSystem
+from analysis import at_the_coast, ranges, readouts
+from objects import MATERIALS, THE_BATTERY, Basin, HarmonicTable, Site, TideSystem
 
 LABELS = ["Moon mass vs real", "Lunar/solar tidal force ratio", "Dominant period",
           "Spring / neap range", "Orbital period", "Surface gravity"]
@@ -149,7 +149,7 @@ def test_massless_moon_raises_no_tide_at_all():
 
 def test_comparison_view_is_drawn():
     at = run_app(material="iron", latitude=0.0, hour=200)
-    assert len(figures(at)) == 2                # it, then the time series
+    assert len(figures(at)) == 3                # it, the time series, the coast's resonance
     assert at.header[0].value == "The real Moon against yours"
 
 
@@ -176,7 +176,7 @@ def test_time_series_starts_without_the_parts():
     at = run_app()
     assert at.header[1].value == "Tide over time"
     assert at.checkbox(key="parts").value is False
-    assert len(figures(at)) == 2
+    assert len(figures(at)) == 3
     assert crossover_caption(at) is None
 
 
@@ -184,7 +184,7 @@ def test_parts_caption_says_which_body_wins():
     at = run_app(density=3.34)
     at.checkbox(key="parts").check().run()
     assert not at.exception
-    assert len(figures(at)) == 2                # the parts are a second panel, not a third figure
+    assert len(figures(at)) == 3                # the parts are a second panel, not another figure
     crossover = MATERIALS["rock"].density / TideSystem.with_moon("rock").force_ratio
     assert f"less dense than {crossover:.2f} g/cm³" in crossover_caption(at)
     assert crossover_caption(at).endswith("3.34 g/cm³, so the Moon wins.")
@@ -192,3 +192,61 @@ def test_parts_caption_says_which_body_wins():
     at.selectbox(key="material").set_value("cheese").run()
     assert at.checkbox(key="parts").value is True    # still ticked after the Moon changes
     assert crossover_caption(at).endswith("1.10 g/cm³, so the Sun wins.")
+
+
+def coast_table(at):
+    """The rows of the at-the-coast table, as lists of cells, header row left out."""
+    text = next(m.value for m in at.markdown if m.value.startswith("| | Moon's tide"))
+    rows = [line.strip("|").split("|") for line in text.replace("\u00a0", " ").splitlines()[2:]]
+    return [[cell.strip() for cell in row] for row in rows]
+
+
+def coast_verdict(at):
+    return next(m.value for m in at.markdown if m.value.startswith("Yours is"))
+
+
+def test_coast_table_gives_the_chosen_moons_tide_three_ways():
+    at = run_app()
+    assert at.header[2].value == "At the real coast"
+    cheese = at_the_coast(TideSystem.with_moon("cheese"), Basin.at_the_battery(),
+                          HarmonicTable.load(), THE_BATTERY)
+    rows = coast_table(at)
+    assert [row[0] for row in rows] == ["**Equilibrium**", "**Fitted resonance**", "**NOAA measured**"]
+    for row, tides in zip(rows, cheese.values()):
+        assert row[1:3] == [f"{tides['moon']:.2f} m", f"{tides['sun']:.2f} m"]
+        assert row[3] == "{:.2f} / {:.2f} m".format(*ranges(tides))
+    # The plan's prediction: the resonance shrinks a cheese Moon's range below the
+    # equilibrium tide's 54% of today's, and the measured tides shrink it further.
+    assert [row[4] for row in rows] == ["54%", "50%", "44%"]
+
+
+def test_a_cheese_moon_only_loses_to_the_sun_without_the_harbour():
+    at = run_app()
+    assert [row[5] for row in coast_table(at)] == ["12.00 h", "12.00 h", "12.42 h"]
+    assert coast_verdict(at) == ("Yours is 1.10 g/cm³, so its tide beats the Sun's on NOAA's "
+                                 "measured tides, but loses in the equilibrium tide and with "
+                                 "the fitted resonance.")
+
+
+@pytest.mark.parametrize("name, verdict", [
+    ("rock", "its tide beats the Sun's every way"),
+    ("none", "the Sun's tide is the bigger one every way"),
+])
+def test_coast_verdict_when_every_row_agrees(name, verdict):
+    at = run_app(material=name)
+    assert coast_verdict(at).endswith(verdict + ".")
+
+
+def test_real_moon_is_all_of_todays_range_at_the_coast():
+    assert [row[4] for row in coast_table(run_app(material="rock"))] == ["100%"] * 3
+
+
+def test_coast_section_stays_at_the_battery_whatever_the_latitude():
+    assert coast_table(run_app(latitude=0.0)) == coast_table(run_app())
+
+
+def test_coast_crossover_densities():
+    text = next(m.value for m in run_app().markdown if m.value.startswith("The Sun's tide is"))
+    assert "**1.54 g/cm³** in the equilibrium tide" in text      # same as the parts caption's
+    assert "**1.12 g/cm³** with the fitted resonance" in text
+    assert "**0.64 g/cm³** on NOAA's measured tides" in text
