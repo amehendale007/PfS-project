@@ -1,6 +1,7 @@
 """Equilibrium tides at The Battery, NY, with a Moon made of different materials:
-the validation checks, every material compared, the comparison with NOAA's data, and
-the harbour's resonance fitted and tested (plan of work, task 3.2).
+the validation checks, every material compared, the comparison with NOAA's data, the
+harbour's resonance fitted and tested (plan of work, task 3.2), and when M2's high water
+comes, against NOAA's (task 3.3).
 
 Run: python3 main.py            (prints all of that, saves figures/tides.png and
                                  figures/resonance.png)
@@ -15,11 +16,12 @@ matplotlib.use("Agg")       # before pyplot is imported, so the imports below co
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
-from analysis import (COAST_MODELS, at_the_coast, dominant_period, fit_m2_s2,  # noqa: E402
+from analysis import (COAST_MODELS, M2_SPEED, S2_SPEED, at_the_coast,  # noqa: E402
+                      dominant_period, fit_constituents, fit_m2_s2, hours_after, m2_phases,
                       ranges, readouts)
 from animate import draw_admittance  # noqa: E402
-from objects import (FIT_ON, MATERIALS, TARGETS, THE_BATTERY, Basin, HarmonicTable,  # noqa: E402
-                     Observations, TideSystem)
+from objects import (DATA, FIT_ON, MATERIALS, TARGETS, THE_BATTERY, Basin,  # noqa: E402
+                     HarmonicTable, Observations, TideSystem)
 
 
 def main():
@@ -51,13 +53,16 @@ def main():
     harcon = table.amplitudes
     m2_obs, s2_obs = fit_m2_s2(observed.times, observed.levels)
     m2_mod, s2_mod = fit_m2_s2(t, real_total)
+    m2_2024 = table.expected_fit("M2", observed.start, len(observed.times))[0]
     print(f"  dominant period: observed {dominant_period(observed.levels):.2f} h")
-    print(f"  M2 amplitude (m): NOAA {harcon['M2']:.3f}  fit to data {m2_obs:.3f}  model {m2_mod:.3f}")
+    print(f"  M2 amplitude (m): NOAA {harcon['M2']:.3f} ({m2_2024:.3f} in 2024, node factor "
+          f"{m2_2024 / harcon['M2']:.3f})  fit to data {m2_obs:.3f}  model {m2_mod:.3f}")
     print(f"  S2 amplitude (m): NOAA {harcon['S2']:.3f}  fit to data {s2_obs:.3f}  model {s2_mod:.3f}")
     print(f"  M2/S2 ratio:      NOAA {harcon['M2'] / harcon['S2']:.2f}   model {m2_mod / s2_mod:.2f}"
           "  (the gap is basin resonance, which equilibrium theory ignores)")
 
     resonance(real, table)
+    timing(observed, table)
 
     material = MATERIALS[choice]
     other_total = TideSystem.with_moon(material.name).tide_at(THE_BATTERY, t)
@@ -122,6 +127,29 @@ def resonance(real, table):
     rock = MATERIALS["rock"].density
     print("  the Sun's tide is the bigger one for any Moon less dense than "
           + ", ".join(f"{rock / ratio[m]:.2f} g/cm3 ({m})" for m in COAST_MODELS))
+
+
+def timing(observed, table):
+    """When M2's high water comes at The Battery: its phase in NOAA's constants and
+    prediction, in the data, and in the model on the same dates, with and without
+    the harbour's resonance (plan of work, task 3.3)."""
+    predicted = Observations.load(DATA / "battery_predictions_2024.csv", column="prediction_m")
+    phases = m2_phases(observed, predicted, table, TideSystem.on(observed.start),
+                       Basin.at_the_battery(table))
+    speed = table.speeds["M2"]
+    print(f"\nM2 phase on {observed.start:%d %b %Y %H:%M} UTC, and how long after the Moon "
+          "crosses the meridian M2's high water comes")
+    labels = {"published": f"NOAA published ({table.phases_gmt['M2']} deg Greenwich, + V0 + u)",
+              "predicted": "NOAA's own prediction for 2024",
+              "observed": "fit to the 2024 data",
+              "model": "this model, on the same dates",
+              "resonance": "model + fitted resonance"}
+    for key, label in labels.items():
+        lag = hours_after(phases[key], phases["model"], speed)
+        print(f"  {label:45s} {phases[key]:6.1f} deg   {lag:5.2f} h")
+    s2_phase = fit_constituents(observed.times, observed.levels, [M2_SPEED, S2_SPEED])[S2_SPEED][1]
+    print(f"  S2, which needs no astronomy: NOAA {table.phases_gmt['S2']} deg, "
+          f"fit to the data {s2_phase:.1f} deg")
 
 
 if __name__ == "__main__":

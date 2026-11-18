@@ -2,8 +2,9 @@
 
 Every source this project's data, constants, method and claims rest on, in MLA (9th
 edition) style. In-text citations in [README.md](../README.md) point here. Web sources
-show the date they were consulted. The NOAA data was downloaded on 6 October 2026, and
-everything else was checked on 17 November 2026.
+show the date they were consulted. NOAA's water levels and harmonic constants were
+downloaded on 6 October 2026 and its datums and predictions on 18 November 2026. Everything
+else was checked on 17 or 18 November 2026.
 
 Cartwright, D. E., and A. C. Edden. "Corrected Tables of Tidal Harmonics." *Geophysical
 Journal of the Royal Astronomical Society*, vol. 33, no. 3, 1973, pp. 253–64,
@@ -15,6 +16,11 @@ https://doi.org/10.1111/j.1365-246X.1971.tb01803.x.
 
 Connell, Jon. *numbers-parser*. Python package, GitHub, github.com/masaccio/numbers-parser.
 Accessed 9 Oct. 2026.
+
+"Datums." *Tides & Currents*, National Oceanic and Atmospheric Administration, Center for
+Operational Oceanographic Products and Services, station 8518750, The Battery, NY,
+api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/8518750/datums.json. Accessed 18
+Nov. 2026.
 
 Doodson, A. T. "The Harmonic Development of the Tide-Generating Potential." *Proceedings of
 the Royal Society of London. Series A, Containing Papers of a Mathematical and Physical
@@ -42,6 +48,8 @@ www.engineeringtoolbox.com/ice-thermal-properties-d_576.html. Accessed 17 Nov. 2
 "Iron." *PubChem*, National Center for Biotechnology Information, U.S. National Library of
 Medicine, pubchem.ncbi.nlm.nih.gov/element/Iron. Accessed 17 Nov. 2026.
 
+Meeus, Jean. *Astronomical Algorithms*. 2nd ed., Willmann-Bell, 1998.
+
 Munk, W. H., and D. E. Cartwright. "Tidal Spectroscopy and Prediction." *Philosophical
 Transactions of the Royal Society of London. Series A, Mathematical and Physical
 Sciences*, vol. 259, no. 1105, 1966, pp. 533–81, https://doi.org/10.1098/rsta.1966.0024.
@@ -49,6 +57,9 @@ Sciences*, vol. 259, no. 1105, 1966, pp. 533–81, https://doi.org/10.1098/rsta.
 "Newtonian Constant of Gravitation." *The NIST Reference on Constants, Units, and
 Uncertainty*, National Institute of Standards and Technology, 2022 CODATA recommended
 values, physics.nist.gov/cgi-bin/cuu/Value?bg. Accessed 17 Nov. 2026.
+
+Schureman, Paul. *Manual of Harmonic Analysis and Prediction of Tides*. Rev. ed., U.S. Coast
+and Geodetic Survey, 1958. Special Publication 98.
 
 *Streamlit*. Snowflake Inc., streamlit.io. Accessed 17 Nov. 2026.
 
@@ -63,6 +74,11 @@ vol. 10, no. 116, 2025, p. 8566, https://doi.org/10.21105/joss.08566.
 NOAA's National Ocean Service Education,
 oceanservice.noaa.gov/education/tutorial_tides/tides06_variations.html. Accessed 17 Nov.
 2026.
+
+"Tide Predictions." *Tides & Currents*, National Oceanic and Atmospheric Administration,
+Center for Operational Oceanographic Products and Services, station 8518750, The Battery,
+NY, hourly predictions, 1 Jan.–31 Dec. 2024, api.tidesandcurrents.noaa.gov/api/prod/datagetter.
+Accessed 18 Nov. 2026.
 
 "Water Levels." *Tides & Currents*, National Oceanic and Atmospheric Administration,
 Center for Operational Oceanographic Products and Services, station 8518750, The Battery,
@@ -94,13 +110,17 @@ https://doi.org/10.1175/1520-0485(1971)001<0032:ROTATC>2.0.CO;2.
 
 | Source (in-text form) | Used for | Where |
 |---|---|---|
-| "Water Levels" | The 8,784 hourly water levels for 2024 | `data/battery_hourly_2024.csv`, `data/raw/battery_hourly_2024.csv.numbers` |
+| "Water Levels" | The 8,784 hourly water levels for 2024, re-fetched through NOAA's data API on 18 Nov. 2026 to confirm their datum (MSL) and time zone (GMT) | `data/battery_hourly_2024.csv`, `data/raw/battery_hourly_2024.csv.numbers`, `data/README.md` |
+| "Tide Predictions" | NOAA's predicted tide for every hour of 2024, a check on the time zone and on the astronomy behind the M2 phase | `data/battery_predictions_2024.csv`, `data/raw/battery_predictions_2024.csv`, `test_phase.py` |
+| "Datums" | The station's datums (which one the data is on) and its Greenwich high-water interval | `data/raw/battery_datums.json`, README "When high water comes" |
 | "Harmonic Constituents" | NOAA's 37 published constituents for the station (amplitude, phase, speed) | `data/battery_harcon.csv`, `data/raw/battery_harcon.json` |
 | Connell | Reading the Apple Numbers download to write the cleaned CSV | `data/battery_hourly_2024.csv` |
 | Cartwright and Edden; Sutterley et al., "cte1973_tab.txt" | The equilibrium amplitudes H of the nine semidiurnal tides | `data/cartwright_edden_1973_semidiurnal.csv`, `objects.equilibrium_amplitude` |
 | Cartwright and Tayler | The harmonic expansion and normalisation that Cartwright and Edden correct | `objects.equilibrium_amplitude` |
 | Sutterley et al., "pyTMD" | The software the coefficient file comes from | `data/README.md` |
 | Doodson | The coefficients in the plan's first admittance table (unnormalised, since corrected) | `plan_of_work.md`, README caveats |
+| Meeus | The mean longitudes of the Moon and the Sun, and of the Moon's node, on a given date | `objects.mean_longitudes`, `TideSystem.on` |
+| Schureman | M2's node factor (f and u over the 18.6-year cycle), and carrying NOAA's published phases to a given year | `objects.m2_node_factor`, `HarmonicTable.expected_fit`, README "Against the NOAA data" |
 | Munk and Cartwright | Admittance and the response method (the "NOAA measured" row), and the radiational tide | README "The harbour's resonance", app expander |
 | Zetler | Radiational tides on US coasts, the likely reason S2 is weaker than the fit predicts | README "The harbour's resonance" |
 | Garrett and Munk | The "age of the tide", the phase delay one oscillator can't reproduce | README caveats |

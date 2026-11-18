@@ -21,6 +21,7 @@ that with one damped oscillator fitted to NOAA's tides at The Battery:
 import csv
 import math
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import numpy as np
@@ -107,6 +108,50 @@ def equilibrium_amplitude(name, latitude):
     """
     return (CARTWRIGHT_EDDEN_H[name] * 3 * math.sqrt(5 / (96 * math.pi))
             * math.cos(math.radians(latitude))**2)
+
+
+J2000 = datetime(2000, 1, 1, 12, tzinfo=timezone.utc)
+
+
+def mean_longitudes(when):
+    """Where the mean Sun and the mean Moon are at a UTC datetime, in degrees.
+
+    Returns (T, s, h, N): T is the mean Sun's hour angle at Greenwich (180 at
+    midnight UTC), s and h are the mean longitudes of the Moon and the Sun, and N
+    is the longitude of the Moon's ascending node. s, h and N are Meeus's
+    polynomials to first order in time, which is ample for a few decades either
+    side of 2000. ("Mean" means moving at a steady rate, as this model's
+    Moon and Sun do.)
+    """
+    centuries = (when - J2000).total_seconds() / (86400 * 36525)
+    midnight = when.replace(hour=0, minute=0, second=0, microsecond=0)
+    hour_angle = 180 + 15 * (when - midnight).total_seconds() / 3600
+    s = 218.3164477 + 481267.88123421 * centuries
+    h = 280.46646 + 36000.76983 * centuries
+    node = 125.04452 - 1934.136261 * centuries
+    return hour_angle % 360, s % 360, h % 360, node % 360
+
+
+def m2_node_factor(node):
+    """(f, u) for M2 when the Moon's ascending node is at this longitude (degrees).
+
+    The Moon's orbit is tilted 5.1° to the Sun's path, and that tilt swings round
+    every 18.6 years, so the Moon's orbit sits between 18.3° and 28.6° from the
+    equator. The further it sits, the less of its tide is twice-daily: M2 is f
+    times its long-run height and runs u degrees ahead of its mean phase.
+    Schureman's formulas: f = cos⁴(I/2) / 0.91544 and u = 2ξ − 2ν, where I is the
+    orbit's tilt to the equator.
+    """
+    n = math.radians(node)
+    w, i = math.radians(23.452), math.radians(5.145)    # Earth's tilt, the orbit's tilt
+    tilt = math.acos(math.cos(w) * math.cos(i) - math.sin(w) * math.sin(i) * math.cos(n))
+    nu = math.asin(math.sin(i) * math.sin(n) / math.sin(tilt))
+    half_sum = math.atan2(math.cos((w - i) / 2) * math.sin(n / 2),
+                          math.cos((w + i) / 2) * math.cos(n / 2))
+    half_diff = math.atan2(math.sin((w - i) / 2) * math.sin(n / 2),
+                           math.sin((w + i) / 2) * math.cos(n / 2))
+    xi = n - half_sum - half_diff
+    return math.cos(tilt / 2)**4 / 0.91544, math.degrees(2 * xi - 2 * nu)
 
 
 @dataclass
@@ -285,6 +330,20 @@ class TideSystem:
         moon.phase_deg = moon_phase_deg
         return cls(Earth.real(), moon, Sun.real(sun_phase_deg))
 
+    @classmethod
+    def on(cls, when, material="rock"):
+        """The system with its Moon and Sun where the mean Moon and Sun were at a UTC
+        datetime, and t = 0 at that moment, so its tide can be compared hour by hour
+        with real data.
+
+        At t = 0 the Earth's spin_angle is 0, which puts Greenwich on the +x axis.
+        The mean Sun is then T degrees west of Greenwich (T is its hour angle) and
+        the mean Moon T + h - s degrees west, from mean_longitudes().
+        """
+        hour_angle, s, h, _ = mean_longitudes(when)
+        return cls.with_moon(material, sun_phase_deg=-hour_angle,
+                             moon_phase_deg=s - h - hour_angle)
+
     def tide_at(self, site, t_hours):
         """Total tide height (m) at a site."""
         return self.ocean.at_site(site, t_hours)
@@ -336,16 +395,27 @@ class TideSystem:
 
 @dataclass
 class Observations:
-    """The NOAA hourly water levels at The Battery (metres, mean not removed)."""
+    """The NOAA hourly water levels at The Battery, in metres above mean sea level
+    (mean not removed), with times in GMT. Plan task 3.3 confirmed both against
+    NOAA's API (see data/README.md).
+
+    Observations.load(DATA / "battery_predictions_2024.csv", column="prediction_m")
+    loads NOAA's own predicted tide for the same hours instead.
+    """
     site: Site
     times: np.ndarray            # hours from the first row
     levels: np.ndarray           # m
+    start: datetime = None       # UTC time of the first row
 
     @classmethod
-    def load(cls, path=DATA / "battery_hourly_2024.csv", site=THE_BATTERY):
+    def load(cls, path=DATA / "battery_hourly_2024.csv", site=THE_BATTERY,
+             column="water_level_m"):
         with open(path) as f:
-            levels = np.array([float(r["water_level_m"]) for r in csv.DictReader(f)])
-        return cls(site, np.arange(len(levels), dtype=float), levels)
+            rows = list(csv.DictReader(f))
+        levels = np.array([float(r[column]) for r in rows])
+        start = datetime.strptime(rows[0]["datetime"], "%Y-%m-%d %H:%M")
+        return cls(site, np.arange(len(levels), dtype=float), levels,
+                   start.replace(tzinfo=timezone.utc))
 
     @property
     def anomaly(self):
@@ -381,6 +451,28 @@ class HarmonicTable:
         for name, a in self.amplitudes.items():
             out += a * np.cos(np.radians(self.speeds[name] * t - self.phases_gmt[name]))
         return out
+
+    def expected_fit(self, name, start, hours):
+        """(amplitude in m, phase in degrees) that fit_constituents in analysis.py
+        should find for M2 or S2 in an hourly record starting at a UTC datetime.
+
+        NOAA publishes each tide's long-run height H and its Greenwich phase G. In a
+        particular year the tide is f H cos(speed t + V0 + u - G), with t in hours
+        from the start: V0 is where the tide's equilibrium argument (2T + 2h - 2s
+        for M2) stands at the start, and f and u are its slow drift over the Moon's
+        18.6-year node cycle (m2_node_factor), taken at the record's middle. So a fit
+        should find f H and G - V0 - u. S2 follows the mean Sun alone: f = 1, u = 0,
+        and V0 = 2T, which is 0 at every midnight UTC.
+        """
+        hour_angle, s, h, _ = mean_longitudes(start)
+        if name == "M2":
+            f, u = m2_node_factor(mean_longitudes(start + timedelta(hours=hours / 2))[3])
+            v0 = 2 * hour_angle + 2 * h - 2 * s
+        elif name == "S2":
+            f, u, v0 = 1.0, 0.0, 2 * hour_angle
+        else:
+            raise ValueError(f"expected_fit knows only M2 and S2, not {name!r}")
+        return f * self.amplitudes[name], (self.phases_gmt[name] - v0 - u) % 360
 
     def admittances(self, site=THE_BATTERY, names=tuple(CARTWRIGHT_EDDEN_H)):
         """How many times bigger each tide is here than the equilibrium tide: observed

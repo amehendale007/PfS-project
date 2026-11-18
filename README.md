@@ -120,12 +120,19 @@ Comparing one year of observed hourly water levels at The Battery with the model
 | Quantity | NOAA published | Fit to the 2024 data | This model | Model + fitted resonance |
 |---|---|---|---|---|
 | Dominant period | — | 12.42 h | 12.42 h | 12.42 h |
-| M2 amplitude | 0.671 m | 0.647 m | 0.154 m | 0.735 m |
+| M2 amplitude | 0.671 m (0.647 m in 2024) | 0.647 m | 0.154 m | 0.735 m |
 | S2 amplitude | 0.128 m | 0.127 m | 0.071 m | 0.247 m |
 | M2/S2 ratio | 5.24 | 5.08 | 2.17 | 2.97 |
+| M2 phase at 00:00 UTC, 1 Jan 2024 | 130.3° (G = 18.2°) | 130.5° | 259.9° | 48.2° |
+| M2 high water, after the Moon crosses the meridian | 7.95 h | 7.96 h | 0.00 h | 5.12 h |
 
-The periods match exactly and my harmonic fit reproduces NOAA's published amplitudes to
-within 4%, which says the data handling is sound. The amplitudes from the model are about
+The periods match exactly, and my harmonic fit reproduces NOAA's published amplitudes to
+within 1%, which says the data handling is sound. That needs one correction for the year.
+NOAA's 0.671 m is M2's long-run height, but the tilt of the Moon's orbit swings round over
+18.6 years, and 2024 was close to a major lunar standstill, when the orbit sits furthest
+from the equator and M2 is weakest. M2 was 3.6% below its long-run height that year
+(Schureman's node factor, f = 0.964), so NOAA's own figure for 2024 is 0.647 m, which is
+what the fit finds. The amplitudes from the model are about
 four times too small, and that gap is real physics rather than a bug: equilibrium theory
 describes the shape the ocean would take if it could respond instantly and there were no
 continents. Real tides at The Battery are amplified because New York Harbour and the
@@ -137,6 +144,38 @@ model's M2 comes within 10% of NOAA's, and that 10% comes from the model keeping
 the equator (below). The M2/S2 ratio moves from 2.17 to 2.97, about a quarter of the way to
 5.24. The rest of the gap is S2, which the resonance overestimates for reasons that look
 like the radiational tide rather than the basin.
+
+### When high water comes
+
+**The datum and the time zone.** The download didn't record either. All 8,784 rows turn
+out to be identical to NOAA's own API download on mean sea level (MSL, the 1983–2001
+average) in GMT ("Datums"; "Tide Predictions"). On NAVD88 or mean tide level every row is
+off by 0.063 m or 0.030 m, and in local time the rows don't line up at all. The 2024 mean
+sits 0.20 m above that MSL, a figure that includes the sea-level rise since 1983–2001.
+
+**M2's phase.** NOAA publishes M2's phase as G = 18.2°, measured from the equilibrium tide
+at Greenwich and averaged over many years. To compare it with a fit to 2024, it has to be
+carried to 00:00 UTC on 1 January 2024. That uses where the Moon and the Sun were on average
+that night (their mean longitudes, from Meeus) and the same 18.6-year correction as the
+amplitude (Schureman), and it gives 130.3°. A fit to the data gives 130.5°, and a fit to
+NOAA's own predicted tide for 2024 gives 130.2°. One hour of time-zone error would move
+these by 29°, so the times are GMT. S2 is a check that needs no astronomy, because its
+argument is zero at every midnight UTC: the fit finds 44.1° against NOAA's 42.9°.
+(`HarmonicTable.expected_fit` does the conversion, and `analysis.m2_phases` makes the
+comparison.)
+
+**The model on the same dates.** `TideSystem.on(date)` starts the model's Moon and Sun
+where the mean Moon and Sun were, so its tide can be lined up with the data hour by hour.
+In equilibrium theory, high water comes as the Moon crosses the meridian (overhead, or
+underfoot). At The Battery, M2's high water comes **7.95 hours later**. NOAA's datum sheet
+agrees: its Greenwich high-water interval of 0.84 h puts high water 8.15 h after the
+Moon crosses The Battery, for all the tides together rather than M2 alone. The fitted
+resonance supplies 5.12 h of that delay, about two thirds. It can't supply more. A
+damped oscillator always lags its push by less than half a cycle, 6.21 h at M2, so no
+fit of a single basin could reach 7.95 h. The rest has to come from the ocean outside the
+harbour. The tide at The Battery arrives from the open Atlantic as a wave, rather than
+being raised where it stands by the Moon overhead, and that travel time is the same
+shortfall as the "age of the tide" in the caveats below.
 
 ## The harbour's resonance
 
@@ -190,7 +229,9 @@ keeps NOAA's real S2, is the one to believe about which body wins.
   resonance explains most of how the lunar tides' amplification changes with frequency,
   not that this is how New York Harbour works. It also accounts for only about a third of
   the delay NOAA measures between the tides' peaks: it has M2 peaking 7.1° after N2 and S2
-  8.2° after M2, where NOAA measures 17.7° and 24.7°. That delay, the "age of the tide",
+  8.2° after M2, where NOAA measures 17.7° and 24.7°. In the same way, it supplies 5.12 h
+  of the 7.95 h that M2's high water comes after the Moon crosses the meridian
+  ([When high water comes](#when-high-water-comes)). That delay, the "age of the tide",
   belongs to the whole ocean's response (Garrett and Munk), and one local oscillator doesn't
   represent it.
 - **The model's equilibrium M2 is about 10% bigger than Cartwright and Edden's**, because
@@ -252,11 +293,11 @@ print(TideSystem.with_moon("rock").validate())
 | File | What it is |
 |---|---|
 | `objects.py` | The model. Every object the simulator needs, and no printing or plotting. |
-| `analysis.py` | Measurements on a tide series: dominant period, spring and neap ranges, constituent fits, the app's readouts, and each Moon's tide at the real coast. |
-| `main.py` | Runs the four checks, compares the materials, compares against the NOAA data, fits and tests the harbour's resonance. |
+| `analysis.py` | Measurements on a tide series: dominant period, spring and neap ranges, constituent fits, the app's readouts, each Moon's tide at the real coast, and M2's phase five ways. |
+| `main.py` | Runs the four checks, compares the materials, compares against the NOAA data, fits and tests the harbour's resonance, and compares when M2's high water comes. |
 | `app.py` | The Streamlit web app: the controls, readout strip, comparison view, tide over time and the real-coast section. |
 | `animate.py` | Draws the animations and every figure the app shows. |
-| `test_*.py` | The pytest suite (120 tests): the model and its validation targets, the readouts, the resonance, the figures, and the app run through Streamlit's test harness. |
+| `test_*.py` | The pytest suite (134 tests): the model and its validation targets, the readouts, the resonance, the timing of high water, the figures, and the app run through Streamlit's test harness. |
 | `requirements.txt`, `conda/environment.yml` | Dependencies for pip (also what Streamlit Cloud uses) and for conda. |
 | `.github/workflows/tests.yml` | CI: lint and run the tests on Python 3.10 and 3.14 (the live app's version) on every push. |
 | `ANIMATIONS.md` | The rendered animations, with a legend for how to read them. |
@@ -265,7 +306,7 @@ print(TideSystem.with_moon("rock").validate())
 | `updated_plan_of_work.md` | The current plan (17 Nov): what is left, day by day, to finish by 30 Nov. |
 | `JOURNAL.md` | The readable build journal (checkpoint 2). |
 | `CLAUDE.md` | Notes on the project and its data for Claude Code sessions. |
-| `data/` | Every data file the code reads (the NOAA water levels and harmonic constituents, and the Cartwright and Edden coefficients), with `data/raw/` holding the untouched NOAA downloads. [data/README.md](data/README.md) describes each file. |
+| `data/` | Every data file the code reads (the NOAA water levels, predicted tide and harmonic constituents, and the Cartwright and Edden coefficients), with `data/raw/` holding the untouched NOAA downloads, the station's datums among them. [data/README.md](data/README.md) describes each file. |
 | `sources/` | [Works cited](sources/works_cited.md) in MLA style, with what each source is used for. |
 | `figures/` | Generated plots and animations. |
 | `journal/` | Claude Code session logs, collected automatically. |
@@ -278,10 +319,13 @@ Inside `objects.py`:
 - `Ocean` — the tide surface itself: the height all the way round a circle of latitude,
   the height at one site, and the lunar and solar parts separately.
 - `TideSystem` — an Earth, a Moon and a Sun together, with `tide_at`, `force_ratio`,
-  `m2_period`, `spring_neap_days` and `validate()`.
-- `Observations` and `HarmonicTable` — loaders for the two NOAA files. `HarmonicTable.admittances()`
-  divides each semidiurnal tide by its equilibrium height (`equilibrium_amplitude`, from the
-  Cartwright & Edden tables).
+  `m2_period`, `spring_neap_days` and `validate()`. `TideSystem.on(date)` starts the Moon
+  and the Sun where the mean Moon and Sun were on that date (`mean_longitudes`).
+- `Observations` and `HarmonicTable` — loaders for the NOAA files (observed or predicted
+  water levels, and the harmonic constants). `HarmonicTable.admittances()` divides each
+  semidiurnal tide by its equilibrium height (`equilibrium_amplitude`, from the Cartwright &
+  Edden tables), and `HarmonicTable.expected_fit()` carries M2's or S2's published height
+  and phase to a given year (`m2_node_factor` for the 18.6-year cycle).
 - `Basin` — a harbour as one damped, driven oscillator: `gain()`, `lag()`, the exact two-point
   fit `through()`, `at_the_battery()`, and `tide_at()` for the tide on that coast.
 
@@ -304,9 +348,13 @@ The simplifications, all of which are worth knowing when reading the output:
 - The Moon and the Sun are treated as moving in Earth's equatorial plane, so the daily
   inequality between successive high tides (the K1 and O1 tides) does not appear.
 - Circular orbits, so there is no N2 tide from the Moon's changing distance.
-- The datum and time zone of the NOAA observations are not recorded in the download and
-  are assumed to be MSL and GMT, NOAA's defaults. This affects phases, not amplitudes, so
-  the amplitude comparisons above stand either way.
+- The model's Moon and Sun move at steady rates, so `TideSystem.on(date)` places them at
+  their *mean* positions. The real Moon runs several degrees ahead of or behind its mean
+  position, which shifts single high tides but averages out over a year's fit, the same
+  way NOAA's harmonic constants do.
+- The datum (MSL) and time zone (GMT) of the NOAA observations weren't recorded with the
+  download. They were confirmed afterwards against NOAA's API
+  ([When high water comes](#when-high-water-comes)).
 
 ## Where this is going
 
@@ -324,13 +372,18 @@ Constituents"):
 - The station's 37 published harmonic constituents, from
   `https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/8518750/harcon.json`
   (`data/battery_harcon.csv`).
+- NOAA's predicted tide for every hour of 2024, on MSL in GMT ("Tide Predictions";
+  `data/battery_predictions_2024.csv`), and the station's datums ("Datums";
+  `data/raw/battery_datums.json`), both fetched on 18 November 2026 to settle the datum,
+  the time zone and M2's phase.
 
-Both were downloaded and committed before the proposal, and the untouched downloads are in
-`data/raw/`. The observations are in metres and the harmonic table is published in feet;
+The first two were downloaded and committed before the proposal, and the untouched
+downloads are all in `data/raw/`. The observations are in metres and the harmonic table is published in feet;
 `data/battery_harcon.csv` carries both. The equilibrium amplitudes for the resonance fit
-come from Cartwright and Edden (`data/cartwright_edden_1973_semidiurnal.csv`), and the
+come from Cartwright and Edden (`data/cartwright_edden_1973_semidiurnal.csv`), the
 physical constants from NASA's fact sheets (Williams) and CODATA ("Newtonian Constant of
-Gravitation"). [data/README.md](data/README.md) describes every data file.
+Gravitation"), the mean longitudes of the Moon and the Sun from Meeus, and M2's node factor
+from Schureman. [data/README.md](data/README.md) describes every data file.
 
 **Every source is cited in MLA style in [sources/works_cited.md](sources/works_cited.md)**,
 which the parenthetical citations in this README point to. The one number that is a

@@ -3,14 +3,17 @@ prints and the app shows as live readouts.
 
 Nothing here draws or prints, and it needs only numpy:
 
-    from analysis import M2_SPEED, at_the_coast, dominant_period, fit_constituents, readouts
-    from objects import THE_BATTERY, Basin, HarmonicTable, TideSystem
+    from analysis import (M2_SPEED, at_the_coast, dominant_period, fit_constituents,
+                          m2_phases, readouts)
+    from objects import THE_BATTERY, Basin, HarmonicTable, Observations, TideSystem
 
     period = dominant_period(heights)                       # hours
     amplitude, phase = fit_constituents(t, heights, [M2_SPEED])[M2_SPEED]
     cheese = TideSystem.with_moon("cheese")
     numbers = readouts(cheese, THE_BATTERY)
     coast = at_the_coast(cheese, Basin.at_the_battery(), HarmonicTable.load(), THE_BATTERY)
+    observed = Observations.load()
+    phases = m2_phases(observed, predicted, table, TideSystem.on(observed.start), basin)
 """
 import numpy as np
 
@@ -123,6 +126,41 @@ def at_the_coast(system, basin, table, site):
         "measured": {"moon": table.amplitudes["M2"] * system.moon.mass_fraction,
                      "sun": table.amplitudes["S2"]},
     }
+
+
+def m2_phases(observed, predicted, table, real, basin):
+    """M2's phase (degrees, fit_constituents' convention, t = 0 at observed.start) at
+    the observations' site, five ways:
+
+    - "published": NOAA's harmonic constant G, carried to the record's dates by
+      HarmonicTable.expected_fit (the astronomical argument and node factor).
+    - "predicted": fitted to NOAA's own predicted tide for the same hours.
+    - "observed": fitted to the observations.
+    - "model": fitted to the equilibrium tide of real, a TideSystem.on(observed.start).
+    - "resonance": the same, through the basin.
+
+    The first two test the astronomy and the time zone against each other, the third
+    is the data, and the last two are what this project's models say.
+    """
+    t = observed.times
+    site = observed.site
+
+    def phase(series):
+        return fit_constituents(t, series, [M2_SPEED, S2_SPEED])[M2_SPEED][1]
+
+    return {
+        "published": table.expected_fit("M2", observed.start, len(t))[1],
+        "predicted": phase(predicted.levels),
+        "observed": phase(observed.levels),
+        "model": phase(real.tide_at(site, t)),
+        "resonance": phase(basin.tide_at(real, site, t)),
+    }
+
+
+def hours_after(phase, reference, speed):
+    """How many hours after a tide of the reference phase one of this phase peaks,
+    from 0 up to one period. Phases in degrees, speed in degrees/hour."""
+    return (phase - reference) % 360 / speed
 
 
 def ranges(tides):

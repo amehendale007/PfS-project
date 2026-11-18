@@ -311,7 +311,7 @@ Carried over from the original plan, with the new tasks added. All of it is due 
 - [x] The resonance model is fitted, checked against held-out constituents, and written up
       with its caveats
 - [x] Every data file is in `data/`, and every source is cited in MLA in `sources/`
-- [ ] The datum and time zone are confirmed, and the M2 phase is compared with NOAA's (3.3)
+- [x] The datum and time zone are confirmed, and the M2 phase is compared with NOAA's (3.3)
 - [ ] The cheese Moon's survivability verdict is in the app and the README (4.1)
 - [ ] `README.md` is in the past tense, with final numbers, the live URL, the video link and
       the cheese-density paragraph (4.2, 4.6)
