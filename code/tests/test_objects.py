@@ -5,26 +5,22 @@ targets, so a failure here means the physics or the data has changed.
 
 Run: pytest -q
 """
-from pathlib import Path
-
 import numpy as np
 import pytest
 from pytest import approx
 
 from analysis import dominant_period
-from objects import THE_BATTERY, HarmonicTable, Moon, Observations, Site, TideSystem
-
-HERE = Path(__file__).parent
+from objects import DATA, THE_BATTERY, HarmonicTable, Moon, Observations, Site, TideSystem
 
 
 @pytest.fixture(scope="module")
 def observations():
-    return Observations.load(HERE / "data" / "battery_hourly_2024.csv")
+    return Observations.load(DATA / "battery_hourly_2024.csv")
 
 
 @pytest.fixture(scope="module")
 def harcon():
-    return HarmonicTable.load(HERE / "data" / "battery_harcon.csv")
+    return HarmonicTable.load(DATA / "battery_harcon.csv")
 
 
 def tide_range(system, site, hours=30 * 24):

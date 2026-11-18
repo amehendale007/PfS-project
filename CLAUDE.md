@@ -1,9 +1,9 @@
 # CLAUDE.md
 
-Tidal analysis of NOAA station **8518750 — The Battery, New York, NY**. The code is `objects.py` (the model), `analysis.py`, `animate.py`, `app.py` (the Streamlit app) and `main.py`, with tests in `test_*.py`; README.md describes it. Data lives in `data/` (cleaned CSVs, which the code reads) and `data/raw/` (the original downloads). Every source is cited in MLA style in `sources/works_cited.md`.
+Tidal analysis of NOAA station **8518750 — The Battery, New York, NY**. The code is in `code/`: `objects.py` (the model), `analysis.py`, `animate.py` and `main.py`, with tests in `code/tests/` (`conftest.py` puts `code/` on the import path). `app.py` (the Streamlit app) and `requirements.txt` stay at the top level because Streamlit Community Cloud deploys from there; `app.py` adds `code/` to `sys.path`. Readable files are in `docs/`; README.md describes it. Data lives in `data/` (cleaned CSVs, which the code reads) and `data/raw/` (the original downloads). Every source is cited in MLA style in `docs/sources/works_cited.md` (and, with every tool and reference, in `docs/sources/citations.md`).
 
 ## Project
-02-120 project: an interactive equilibrium-tide simulator that asks how Earth's tides would change if the Moon were made of cheese (lower density means less lunar mass). See `proposal.md` for the full proposal.
+02-120 project: an interactive equilibrium-tide simulator that asks how Earth's tides would change if the Moon were made of cheese (lower density means less lunar mass). See `docs/proposal.md` for the full proposal.
 
 Before changing the Moon, the real-Moon model must reproduce these validation targets:
 - Lunar-to-solar tidal force ratio ≈ 2.2
@@ -43,5 +43,5 @@ The original NOAA downloads, from `https://api.tidesandcurrents.noaa.gov/mdapi/p
 
 ## Notes
 - **Units differ between files:** the observations are in metres and the harmonic table is in feet. Use `amplitude_m` when comparing them.
-- Treat everything in `data/` as source data and do not overwrite it. Put derived outputs in new files (figures go in `figures/`).
-- Cite any new source in `sources/works_cited.md` (MLA 9th edition).
+- Treat everything in `data/` as source data and do not overwrite it. Put derived outputs in new files (figures go in `docs/figures/`).
+- Cite any new source in `docs/sources/works_cited.md` and `docs/sources/citations.md` (MLA 9th edition).

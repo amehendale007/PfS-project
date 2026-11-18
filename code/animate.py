@@ -12,11 +12,12 @@ Moons, optionally with the chosen Moon's tide split into its lunar and solar par
 draw_admittance() draws the third: how much New York Harbour amplifies each tide,
 against the one-oscillator resonance fitted to it (objects.Basin).
 
-Run: python3 animate.py                 (rock vs cheese, saves figures/tide_cheese.gif)
-     python3 animate.py iron --days 8
-     python3 animate.py cheese --show   (watch it live instead of saving)
+Run, from the repository root:
+     python3 code/animate.py            (rock vs cheese, saves docs/figures/tide_cheese.gif)
+     python3 code/animate.py iron --days 8
+     python3 code/animate.py cheese --show   (watch it live instead of saving)
 
-ANIMATIONS.md shows the rendered results.
+docs/ANIMATIONS.md shows the rendered results.
 """
 import argparse
 import math
@@ -25,7 +26,7 @@ import os
 import matplotlib
 import numpy as np
 
-from objects import FIT_ON, MATERIALS, THE_BATTERY, TideSystem
+from objects import FIGURES, FIT_ON, MATERIALS, THE_BATTERY, TideSystem
 
 ORBIT_RADIUS = 2.35         # where the Moon is drawn, in Earth radii (not to scale)
 SUN_RADIUS = 3.05           # where the Sun glyph sits
@@ -313,7 +314,7 @@ def main():
     ap.add_argument("--step", type=float, default=1.0, help="hours per frame (default 1)")
     ap.add_argument("--fps", type=int, default=20)
     ap.add_argument("--dpi", type=int, default=75)
-    ap.add_argument("--out", help="default: figures/tide_<material>.gif")
+    ap.add_argument("--out", help="default: docs/figures/tide_<material>.gif")
     ap.add_argument("--frame", type=float, help="save one still at this hour instead")
     ap.add_argument("--show", action="store_true", help="play on screen instead of saving")
     args = ap.parse_args()
@@ -323,7 +324,7 @@ def main():
     import matplotlib.pyplot as plt
     from matplotlib.animation import FuncAnimation, PillowWriter
 
-    out = args.out or f"figures/tide_{args.material}.gif"
+    out = args.out or str(FIGURES / f"tide_{args.material}.gif")
     fig, update, t = build_figure(TideSystem.with_moon("rock"), TideSystem.with_moon(args.material),
                                   THE_BATTERY, args.days, args.step)
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)

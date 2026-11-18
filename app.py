@@ -32,14 +32,20 @@ The Battery three ways: equilibrium, through the fitted resonance (objects.Basin
 and scaled from NOAA's measured tides.
 """
 import math
+import sys
+from pathlib import Path
 
 import streamlit as st
 from matplotlib.figure import Figure
 
-from analysis import at_the_coast, ranges, readouts
-from animate import (ADMITTANCE_FIGSIZE, FIGSIZE, PARTS_FIGSIZE, SERIES_FIGSIZE, build_figure,
-                     draw_admittance, draw_time_series, fixed_scale, latitude_label)
-from objects import FIT_ON, MATERIALS, THE_BATTERY, Basin, HarmonicTable, Site, TideSystem
+# This file stays at the top of the repository because Streamlit Community Cloud runs the
+# live app from here. The model, the analysis and the drawing live in code/.
+sys.path.insert(0, str(Path(__file__).resolve().parent / "code"))
+
+from analysis import at_the_coast, ranges, readouts  # noqa: E402
+from animate import (ADMITTANCE_FIGSIZE, FIGSIZE, PARTS_FIGSIZE, SERIES_FIGSIZE,  # noqa: E402
+                     build_figure, draw_admittance, draw_time_series, fixed_scale, latitude_label)
+from objects import FIT_ON, MATERIALS, THE_BATTERY, Basin, HarmonicTable, Site, TideSystem  # noqa: E402
 
 CUSTOM = "custom"
 REAL = TideSystem.with_moon("rock")
@@ -310,5 +316,5 @@ st.caption("**Data and sources.** Water levels and harmonic constants: NOAA CO-O
            "Physical constants: NASA's Earth, Moon and Sun fact sheets and CODATA 2022. "
            "Strengths: Schultz (1995) for basalt, Ak and Gunasekaran (1992) for Cheddar, "
            "Petrovic (2003) for ice and Obayi et al. (2016) for iron. The "
-           "full works cited, in MLA style, is `sources/works_cited.md` in the project "
+           "full works cited, in MLA style, is `docs/sources/works_cited.md` in the project "
            "repository, and `data/README.md` describes every data file.")

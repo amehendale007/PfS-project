@@ -10,12 +10,12 @@ that does to the tides at The Battery, New York. The real-Moon case is checked a
 four known results and against a year of NOAA water-level data before anything is
 changed.
 
-![Rock Moon against a cheese Moon](figures/tide_cheese.gif)
+![Rock Moon against a cheese Moon](docs/figures/tide_cheese.gif)
 
 - **Video demo** — not recorded yet (due Tuesday, December 1)
 - **Live web app** — <https://pfs-project-4flf6ku9whjljgmn59vn2y.streamlit.app/>
-- **More animations** — [ANIMATIONS.md](ANIMATIONS.md)
-- **Original proposal** — [proposal.md](proposal.md)
+- **More animations** — [docs/ANIMATIONS.md](docs/ANIMATIONS.md)
+- **Original proposal** — [docs/proposal.md](docs/proposal.md)
 - **Plan for the rest** — [updated_plan_of_work.md](updated_plan_of_work.md) (17 Nov; the original is [plan_of_work.md](plan_of_work.md))
 
 ## The question
@@ -184,7 +184,7 @@ shortfall as the "age of the tide" in the caveats below.
 
 ## The harbour's resonance
 
-![How much New York Harbour amplifies each semidiurnal tide](figures/resonance.png)
+![How much New York Harbour amplifies each semidiurnal tide](docs/figures/resonance.png)
 
 Dividing each tide NOAA measures at The Battery by the height equilibrium theory gives it
 there gives that tide's *admittance*, how many times the coast amplifies it (Munk and
@@ -259,27 +259,28 @@ the tests and `streamlit` (1.52 or newer) for the app. Install them with pip or 
 ```sh
 pip install -r requirements.txt
 # or
-conda env create -f conda/environment.yml && conda activate pfs-tides
+conda env create -f code/conda/environment.yml && conda activate pfs-tides
 ```
 
 Then, from the repository root:
 
 ```sh
-python3 main.py              # run the checks, compare all materials, fit the harbour's
-                             # resonance, save figures/tides.png and figures/resonance.png
-python3 main.py iron         # same, with iron as the material shown against the real Moon
+python3 code/main.py         # run the checks, compare all materials, fit the harbour's
+                             # resonance, save docs/figures/tides.png and resonance.png
+python3 code/main.py iron    # same, with iron as the material shown against the real Moon
 
-python3 animate.py           # animate rock vs cheese, 15 days -> figures/tide_cheese.gif
-python3 animate.py iron --days 8
-python3 animate.py cheese --show    # play it live instead of saving to a file
+python3 code/animate.py      # animate rock vs cheese, 15 days -> docs/figures/tide_cheese.gif
+python3 code/animate.py iron --days 8
+python3 code/animate.py cheese --show    # play it live instead of saving to a file
 
 streamlit run app.py         # open the simulator in a browser
+pytest                       # run the tests (they are in code/tests/)
 ```
 
 `animate.py` also takes `--step` (hours per frame), `--fps`, `--dpi`, `--out` and
 `--frame N` for a single still. Materials are `cheese`, `ice`, `iron` and `none`.
 
-To use the model directly:
+To use the model directly, from inside `code/`:
 
 ```python
 import numpy as np
@@ -295,28 +296,36 @@ print(TideSystem.with_moon("rock").validate())
 
 ## What's in the repository
 
+The repository is in three folders, `code/`, `data/` and `docs/`, with a few files kept at
+the top level where the tools that use them look for them.
+
 | File | What it is |
 |---|---|
-| `objects.py` | The model. Every object the simulator needs, and no printing or plotting. |
-| `analysis.py` | Measurements on a tide series: dominant period, spring and neap ranges, constituent fits, the app's readouts, each Moon's tide at the real coast, and M2's phase five ways. |
-| `main.py` | Runs the four checks, compares the materials, compares against the NOAA data, fits and tests the harbour's resonance, and compares when M2's high water comes. |
-| `app.py` | The Streamlit web app: the controls (with the pressure at the Moon's centre under the density slider), readout strip, comparison view, tide over time and the real-coast section. |
-| `animate.py` | Draws the animations and every figure the app shows. |
-| `test_*.py` | The pytest suite (147 tests): the model and its validation targets, the readouts, the resonance, the timing of high water, whether a cheese Moon holds itself up, the figures, and the app run through Streamlit's test harness. |
-| `requirements.txt`, `conda/environment.yml` | Dependencies for pip (also what Streamlit Cloud uses) and for conda. |
-| `.github/workflows/tests.yml` | CI: lint and run the tests on Python 3.10 and 3.14 (the live app's version) on every push. |
-| `ANIMATIONS.md` | The rendered animations, with a legend for how to read them. |
-| `proposal.md` | The original one-page proposal. |
+| **Top level** | |
+| `README.md` | This page (GitHub shows it on the repository's front page). |
+| `app.py` | The Streamlit web app: the controls (with the pressure at the Moon's centre under the density slider), readout strip, comparison view, tide over time and the real-coast section. It stays here because Streamlit Community Cloud runs the live app from this path, and it imports the model from `code/`. |
+| `requirements.txt` | Dependencies for pip, which Streamlit Community Cloud also installs from here. |
+| `JOURNAL.md` | The readable build journal (checkpoint 2). |
 | `plan_of_work.md` | The original plan (30 Oct): gaps, schedule, risks, definition of done. |
 | `updated_plan_of_work.md` | The current plan (17 Nov): what is left, day by day, to finish by 30 Nov. |
-| `JOURNAL.md` | The readable build journal (checkpoint 2). |
-| `CLAUDE.md` | Notes on the project and its data for Claude Code sessions. |
-| `data/` | Every data file the code reads (the NOAA water levels, predicted tide and harmonic constituents, and the Cartwright and Edden coefficients), with `data/raw/` holding the untouched NOAA downloads, the station's datums among them. [data/README.md](data/README.md) describes each file. |
-| `sources/` | [Works cited](sources/works_cited.md) in MLA style, with what each source is used for, and [citations.md](sources/citations.md): every source, tool and reference used in the project, in MLA style and Times New Roman 12. |
-| `figures/` | Generated plots and animations. |
-| `journal/` | Claude Code session logs, collected automatically. |
+| `CLAUDE.md` | Notes on the project and its data for Claude Code sessions, which read it only from here. |
+| `journal/` | Claude Code session logs, collected automatically by the course's hook in `.claude/`. |
+| `.github/workflows/tests.yml` | CI: lint and run the tests on Python 3.10 and 3.14 (the live app's version) on every push. |
+| **`code/`** | |
+| `code/objects.py` | The model. Every object the simulator needs, and no printing or plotting. |
+| `code/analysis.py` | Measurements on a tide series: dominant period, spring and neap ranges, constituent fits, the app's readouts, each Moon's tide at the real coast, and M2's phase five ways. |
+| `code/main.py` | Runs the four checks, compares the materials, compares against the NOAA data, fits and tests the harbour's resonance, and compares when M2's high water comes. |
+| `code/animate.py` | Draws the animations and every figure the app shows. |
+| `code/tests/` | The pytest suite (147 tests): the model and its validation targets, the readouts, the resonance, the timing of high water, whether a cheese Moon holds itself up, the figures, and the app run through Streamlit's test harness. `conftest.py` lets the tests import the modules in `code/`. |
+| `code/conda/environment.yml` | A conda environment that installs `requirements.txt`. |
+| **`data/`** | Every data file the code reads (the NOAA water levels, predicted tide and harmonic constituents, and the Cartwright and Edden coefficients), with `data/raw/` holding the untouched NOAA downloads, the station's datums among them. [data/README.md](data/README.md) describes each file. |
+| **`docs/`** | |
+| `docs/proposal.md` | The original one-page proposal. |
+| `docs/ANIMATIONS.md` | The rendered animations, with a legend for how to read them. |
+| `docs/figures/` | Generated plots and animations. |
+| `docs/sources/` | [Works cited](docs/sources/works_cited.md) in MLA style, with what each source is used for, and [citations.md](docs/sources/citations.md): every source, tool and reference used in the project, in MLA style and Times New Roman 12. |
 
-Inside `objects.py`:
+Inside `code/objects.py`:
 
 - `Material` and `MATERIALS` — rock, cheese, ice, iron and a massless Moon, with densities
   and strengths.
@@ -427,7 +436,7 @@ physical constants from NASA's fact sheets (Williams) and CODATA ("Newtonian Con
 Gravitation"), the mean longitudes of the Moon and the Sun from Meeus, and M2's node factor
 from Schureman. [data/README.md](data/README.md) describes every data file.
 
-**Every source is cited in MLA style in [sources/works_cited.md](sources/works_cited.md)**,
+**Every source is cited in MLA style in [docs/sources/works_cited.md](docs/sources/works_cited.md)**,
 which the parenthetical citations in this README point to. The one number that is a
 choice rather than a citation is the cheese density, 1.10 g/cm³, picked for the thought
 experiment.
@@ -436,7 +445,7 @@ experiment.
 
 | Date | What | Status |
 |---|---|---|
-| Oct 7 | Proposal | Submitted — [proposal.md](proposal.md) |
+| Oct 7 | Proposal | Submitted — [docs/proposal.md](docs/proposal.md) |
 | Oct 30 | Journal checkpoint 1, repo link due on Canvas | Journal in `journal/` |
 | Nov 4–13 | TA check-in | Done |
 | Nov 10 | Journal checkpoint 2 | Submitted — [JOURNAL.md](JOURNAL.md) |

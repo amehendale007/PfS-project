@@ -3,9 +3,10 @@ the validation checks, every material compared, the comparison with NOAA's data,
 harbour's resonance fitted and tested (plan of work, task 3.2), and when M2's high water
 comes, against NOAA's (task 3.3).
 
-Run: python3 main.py            (prints all of that, saves figures/tides.png and
-                                 figures/resonance.png)
-     python3 main.py iron       (picks the material plotted against the real Moon;
+Run, from the repository root:
+     python3 code/main.py       (prints all of that, saves docs/figures/tides.png and
+                                 docs/figures/resonance.png)
+     python3 code/main.py iron  (picks the material plotted against the real Moon;
                                  cheese if left out)
 """
 import os
@@ -20,7 +21,7 @@ from analysis import (COAST_MODELS, M2_SPEED, S2_SPEED, at_the_coast,  # noqa: E
                       dominant_period, fit_constituents, fit_m2_s2, hours_after, m2_phases,
                       ranges, readouts)
 from animate import draw_admittance  # noqa: E402
-from objects import (DATA, FIT_ON, MATERIALS, TARGETS, THE_BATTERY, Basin,  # noqa: E402
+from objects import (DATA, FIGURES, FIT_ON, MATERIALS, TARGETS, THE_BATTERY, Basin,  # noqa: E402
                      HarmonicTable, Observations, TideSystem)
 
 
@@ -84,13 +85,13 @@ def main():
         ax.set_ylabel("height (m)")
         ax.legend(loc="upper right")
     fig.tight_layout()
-    os.makedirs("figures", exist_ok=True)
-    fig.savefig("figures/tides.png", dpi=120)
-    print("\nSaved figures/tides.png")
+    os.makedirs(FIGURES, exist_ok=True)
+    fig.savefig(FIGURES / "tides.png", dpi=120)
+    print(f"\nSaved {FIGURES / 'tides.png'}")
 
     fig = draw_admittance(Basin.at_the_battery(table), table.admittances(), table.speeds, real)
-    fig.savefig("figures/resonance.png", dpi=120)
-    print("Saved figures/resonance.png")
+    fig.savefig(FIGURES / "resonance.png", dpi=120)
+    print(f"Saved {FIGURES / 'resonance.png'}")
 
 
 def resonance(real, table):

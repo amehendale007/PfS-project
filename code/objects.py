@@ -26,11 +26,13 @@ from pathlib import Path
 
 import numpy as np
 
-HERE = Path(__file__).resolve().parent
-DATA = HERE / "data"                                    # see data/README.md
+HERE = Path(__file__).resolve().parent                  # code/
+ROOT = HERE.parent                                      # the repository
+DATA = ROOT / "data"                                    # see data/README.md
+FIGURES = ROOT / "docs" / "figures"                     # where main.py and animate.py save
 
 # Physical constants. G is CODATA 2022 (NIST); the rest are from NASA's Earth, Moon
-# and Sun fact sheets (Williams). Full citations are in sources/works_cited.md.
+# and Sun fact sheets (Williams). Full citations are in docs/sources/works_cited.md.
 G = 6.674e-11
 EARTH_MASS, EARTH_RADIUS = 5.972e24, 6.371e6            # kg, m
 MOON_RADIUS, MOON_DISTANCE = 1.7374e6, 3.844e8          # m, m

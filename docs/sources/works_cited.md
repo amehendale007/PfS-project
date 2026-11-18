@@ -1,7 +1,7 @@
 # Works Cited
 
 Every source this project's data, constants, method and claims rest on, in MLA (9th
-edition) style. In-text citations in [README.md](../README.md) point here. Web sources
+edition) style. In-text citations in [README.md](../../README.md) point here. Web sources
 show the date they were consulted. NOAA's water levels and harmonic constants were
 downloaded on 6 October 2026 and its datums and predictions on 18 November 2026. Everything
 else was checked on 17 or 18 November 2026.
@@ -135,7 +135,7 @@ https://doi.org/10.1175/1520-0485(1971)001<0032:ROTATC>2.0.CO;2.
 | Source (in-text form) | Used for | Where |
 |---|---|---|
 | "Water Levels" | The 8,784 hourly water levels for 2024, re-fetched through NOAA's data API on 18 Nov. 2026 to confirm their datum (MSL) and time zone (GMT) | `data/battery_hourly_2024.csv`, `data/raw/battery_hourly_2024.csv.numbers`, `data/README.md` |
-| "Tide Predictions" | NOAA's predicted tide for every hour of 2024, a check on the time zone and on the astronomy behind the M2 phase | `data/battery_predictions_2024.csv`, `data/raw/battery_predictions_2024.csv`, `test_phase.py` |
+| "Tide Predictions" | NOAA's predicted tide for every hour of 2024, a check on the time zone and on the astronomy behind the M2 phase | `data/battery_predictions_2024.csv`, `data/raw/battery_predictions_2024.csv`, `code/tests/test_phase.py` |
 | "Datums" | The station's datums (which one the data is on) and its Greenwich high-water interval | `data/raw/battery_datums.json`, README "When high water comes" |
 | "Harmonic Constituents" | NOAA's 37 published constituents for the station (amplitude, phase, speed) | `data/battery_harcon.csv`, `data/raw/battery_harcon.json` |
 | Connell | Reading the Apple Numbers download to write the cleaned CSV | `data/battery_hourly_2024.csv` |

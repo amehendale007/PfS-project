@@ -1,6 +1,6 @@
 # Conda wrapper around requirements.txt, so the two files cannot drift apart.
 # Create it from the repository root with:
-#   conda env create -f conda/environment.yml
+#   conda env create -f code/conda/environment.yml
 #
 # It lives in this folder, not the root, on purpose. Streamlit Community Cloud
 # prefers a root environment.yml over requirements.txt, and its conda build
@@ -14,4 +14,4 @@ dependencies:
   - python=3.14
   - pip
   - pip:
-      - -r ../requirements.txt
+      - -r ../../requirements.txt

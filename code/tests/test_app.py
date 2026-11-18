@@ -7,7 +7,7 @@ from pytest import approx
 from streamlit.testing.v1 import AppTest
 
 from analysis import at_the_coast, ranges, readouts
-from objects import MATERIALS, THE_BATTERY, Basin, HarmonicTable, Site, TideSystem
+from objects import MATERIALS, ROOT, THE_BATTERY, Basin, HarmonicTable, Site, TideSystem
 
 LABELS = ["Moon mass vs real", "Lunar/solar tidal force ratio", "Dominant period",
           "Spring / neap range", "Orbital period", "Surface gravity"]
@@ -15,7 +15,7 @@ LABELS = ["Moon mass vs real", "Lunar/solar tidal force ratio", "Dominant period
 
 def run_app(material=None, **sliders):
     """Start the app, pick a material if given, then move sliders by key."""
-    at = AppTest.from_file("app.py")
+    at = AppTest.from_file(str(ROOT / "app.py"))      # app.py stays at the top of the repo
     at.run()
     if material is not None:
         at.selectbox(key="material").set_value(material).run()
@@ -275,4 +275,4 @@ def test_coast_crossover_densities():
 
 def test_app_names_its_sources():
     footer = next(c.value for c in run_app().caption if c.value.startswith("**Data and sources.**"))
-    assert "NOAA CO-OPS station 8518750" in footer and "sources/works_cited.md" in footer
+    assert "NOAA CO-OPS station 8518750" in footer and "docs/sources/works_cited.md" in footer

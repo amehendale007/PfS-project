@@ -1,8 +1,8 @@
 # Animations
 
 What the equilibrium tide at The Battery, NY looks like when the Moon is made of
-something other than rock. Everything here comes out of [`animate.py`](animate.py),
-which gets its physics from [`objects.py`](objects.py).
+something other than rock. Everything here comes out of [`animate.py`](../code/animate.py),
+which gets its physics from [`objects.py`](../code/objects.py).
 
 ## How to read a panel
 
@@ -84,10 +84,10 @@ slightly longer to go round.
 ## Render your own
 
 ```sh
-python3 animate.py                   # rock vs cheese, 15 days -> figures/tide_cheese.gif
-python3 animate.py iron --days 8     # any of cheese, ice, iron, none
-python3 animate.py cheese --show     # play it live instead of saving
-python3 animate.py cheese --frame 0  # save a single still at hour 0
+python3 code/animate.py                   # rock vs cheese, 15 days -> docs/figures/tide_cheese.gif
+python3 code/animate.py iron --days 8     # any of cheese, ice, iron, none
+python3 code/animate.py cheese --show     # play it live instead of saving
+python3 code/animate.py cheese --frame 0  # save a single still at hour 0
 ```
 
 `--days`, `--step` (hours per frame), `--fps`, `--dpi` and `--out` are all adjustable.
@@ -97,5 +97,5 @@ python3 animate.py cheese --frame 0  # save a single still at hour 0
 This is equilibrium tide theory: the shape the ocean would take if it could respond
 instantly and the Earth had no continents. Real tides at The Battery are larger and
 later than this, because New York Harbour and the shelf behind it resonate. That gap
-is the point of the comparison with the NOAA data in [`main.py`](main.py), not a bug
+is the point of the comparison with the NOAA data in [`main.py`](../code/main.py), not a bug
 in the animation.

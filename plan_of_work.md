@@ -8,7 +8,7 @@
 > file is kept as the original plan.
 
 This is the working plan for finishing the cheese-Moon tide simulator. It records what is
-still missing against [the proposal](proposal.md), what gets built in what order, and how I
+still missing against [the proposal](docs/proposal.md), what gets built in what order, and how I
 will know each piece is done. [README.md](README.md) describes what the project *is*; this
 file describes what is *left*.
 
