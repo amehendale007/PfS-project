@@ -312,7 +312,7 @@ print(TideSystem.with_moon("rock").validate())
 | `JOURNAL.md` | The readable build journal (checkpoint 2). |
 | `CLAUDE.md` | Notes on the project and its data for Claude Code sessions. |
 | `data/` | Every data file the code reads (the NOAA water levels, predicted tide and harmonic constituents, and the Cartwright and Edden coefficients), with `data/raw/` holding the untouched NOAA downloads, the station's datums among them. [data/README.md](data/README.md) describes each file. |
-| `sources/` | [Works cited](sources/works_cited.md) in MLA style, with what each source is used for. |
+| `sources/` | [Works cited](sources/works_cited.md) in MLA style, with what each source is used for, and [citations.md](sources/citations.md): every source, tool and reference used in the project, in MLA style and Times New Roman 12. |
 | `figures/` | Generated plots and animations. |
 | `journal/` | Claude Code session logs, collected automatically. |
 
