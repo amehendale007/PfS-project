@@ -5,7 +5,7 @@ Nothing here draws or prints, and it needs only numpy:
 
     from analysis import (M2_SPEED, at_the_coast, dominant_period, fit_constituents,
                           m2_phases, readouts)
-    from objects import THE_BATTERY, Basin, HarmonicTable, Observations, TideSystem
+    from objects import DATA, THE_BATTERY, Basin, HarmonicTable, Observations, TideSystem
 
     period = dominant_period(heights)                       # hours
     amplitude, phase = fit_constituents(t, heights, [M2_SPEED])[M2_SPEED]
@@ -13,7 +13,10 @@ Nothing here draws or prints, and it needs only numpy:
     numbers = readouts(cheese, THE_BATTERY)
     coast = at_the_coast(cheese, Basin.at_the_battery(), HarmonicTable.load(), THE_BATTERY)
     observed = Observations.load()
-    phases = m2_phases(observed, predicted, table, TideSystem.on(observed.start), basin)
+    predicted = Observations.load(DATA / "battery_predictions_2024.csv", column="prediction_m")
+    table = HarmonicTable.load()
+    phases = m2_phases(observed, predicted, table, TideSystem.on(observed.start),
+                       Basin.at_the_battery(table))
 """
 import numpy as np
 
@@ -43,7 +46,8 @@ def fit_constituents(t_hours, series, speeds):
     """Least-squares fit of a mean plus one cosine per speed (degrees/hour).
 
     Returns {speed: (amplitude in m, phase in degrees)}, phase in [0, 360), in the
-    convention h(t) = A cos(speed*t - phase) that HarmonicTable.predict uses.
+    convention h(t) = A cos(speed*t - phase), the same as NOAA's harmonic constants
+    (HarmonicTable.expected_fit gives the phase a fit should find for M2 and S2).
     """
     t = np.asarray(t_hours, dtype=float)
     cols = [np.ones_like(t)]

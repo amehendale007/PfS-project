@@ -26,6 +26,7 @@ from objects import (DATA, FIGURES, FIT_ON, MATERIALS, TARGETS, THE_BATTERY, Bas
 
 
 def main():
+    """Print every comparison in turn and save the two figures (see the module docstring)."""
     choice = sys.argv[1] if len(sys.argv) > 1 else "cheese"
     if choice not in MATERIALS:
         sys.exit(f"Unknown material {choice!r}: choose one of {', '.join(MATERIALS)}")
@@ -59,8 +60,9 @@ def main():
     print(f"  M2 amplitude (m): NOAA {harcon['M2']:.3f} ({m2_2024:.3f} in 2024, node factor "
           f"{m2_2024 / harcon['M2']:.3f})  fit to data {m2_obs:.3f}  model {m2_mod:.3f}")
     print(f"  S2 amplitude (m): NOAA {harcon['S2']:.3f}  fit to data {s2_obs:.3f}  model {s2_mod:.3f}")
-    print(f"  M2/S2 ratio:      NOAA {harcon['M2'] / harcon['S2']:.2f}   model {m2_mod / s2_mod:.2f}"
-          "  (the gap is basin resonance, which equilibrium theory ignores)")
+    print(f"  M2/S2 ratio:      NOAA {harcon['M2'] / harcon['S2']:.2f}  fit to data {m2_obs / s2_obs:.2f}  "
+          f"model {m2_mod / s2_mod:.2f}  (equilibrium theory has no coast: the resonance below "
+          "closes part of the gap)")
 
     resonance(real, table)
     timing(observed, table)

@@ -148,7 +148,7 @@ nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html. Accessed 17 Nov. 2026.</p>
 <p style="padding-left: 0.5in; text-indent: -0.5in; margin: 0;">Zetler, Bernard D. "Radiational
 Ocean Tides along the Coasts of the United States." <i>Journal of Physical Oceanography</i>,
 vol. 1, no. 1, 1971, pp. 34–38,
-https://doi.org/10.1175/1520-0485(1971)001&lt;0032:ROTATC&gt;2.0.CO;2.</p>
+https://doi.org/10.1175/1520-0485(1971)001%3C0032:ROTATC%3E2.0.CO;2.</p>
 
 <p align="center" style="text-align: center; margin: 1em 0 0 0;">Software and Services</p>
 

@@ -325,7 +325,7 @@ Carried over from the original plan, with the new tasks added. All of it is due 
 - [x] The cheese Moon's survivability verdict is in the app and the README (4.1)
 - [ ] `README.md` is in the past tense, with final numbers, the live URL, the video link and
       the cheese-density paragraph (4.2, 4.6)
-- [ ] CI lints strictly, and there is a `LICENSE` (4.3)
+- [x] CI lints strictly, and there is a `LICENSE` (4.3)
 - [x] `JOURNAL.md` reads as a human account of the build
 - [ ] Every session is in `journal/` (5.5)
 - [ ] The video is recorded, uploaded and linked (5.3)

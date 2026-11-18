@@ -126,7 +126,7 @@ Flight Center, 9 May 2024, nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html.
 
 Zetler, Bernard D. "Radiational Ocean Tides along the Coasts of the United States."
 *Journal of Physical Oceanography*, vol. 1, no. 1, 1971, pp. 34–38,
-https://doi.org/10.1175/1520-0485(1971)001<0032:ROTATC>2.0.CO;2.
+https://doi.org/10.1175/1520-0485(1971)001%3C0032:ROTATC%3E2.0.CO;2.
 
 ---
 

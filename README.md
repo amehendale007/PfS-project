@@ -305,6 +305,7 @@ the top level where the tools that use them look for them.
 | `README.md` | This page (GitHub shows it on the repository's front page). |
 | `app.py` | The Streamlit web app: the controls (with the pressure at the Moon's centre under the density slider), readout strip, comparison view, tide over time and the real-coast section. It stays here because Streamlit Community Cloud runs the live app from this path, and it imports the model from `code/`. |
 | `requirements.txt` | Dependencies for pip, which Streamlit Community Cloud also installs from here. |
+| `LICENSE` | MIT. GitHub only detects a licence at the top level. |
 | `JOURNAL.md` | The readable build journal (checkpoint 2). |
 | `plan_of_work.md` | The original plan (30 Oct): gaps, schedule, risks, definition of done. |
 | `updated_plan_of_work.md` | The current plan (17 Nov): what is left, day by day, to finish by 30 Nov. |

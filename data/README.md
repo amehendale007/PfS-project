@@ -1,7 +1,7 @@
 # Data
 
 Every data file the project reads, with where it came from. The full citations, in MLA
-style, are in [../sources/works_cited.md](../docs/sources/works_cited.md). The code reads only
+style, are in [docs/sources/works_cited.md](../docs/sources/works_cited.md). The code reads only
 the cleaned files in this folder. The original downloads in `raw/` are kept untouched as
 the record of what was downloaded.
 

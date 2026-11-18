@@ -8,7 +8,7 @@ import the same physics:
 
     real   = TideSystem.with_moon("rock")
     cheese = TideSystem.with_moon("cheese")
-    t = np.arange(30 * 24, dtype=float)              # hours from the epoch
+    t = np.arange(30 * 24, dtype=float)              # hours since a new Moon
     height = cheese.tide_at(THE_BATTERY, t)          # metres
 
 The equilibrium tide is what an ocean covering the whole Earth would do. A real
@@ -17,6 +17,19 @@ that with one damped oscillator fitted to NOAA's tides at The Battery:
 
     harbour = Basin.at_the_battery()
     height = harbour.tide_at(cheese, THE_BATTERY, t)  # metres, at the real coast
+
+Observations and HarmonicTable load NOAA's data for The Battery (data/README.md).
+equilibrium_amplitude() gives each semidiurnal tide's equilibrium height from the
+Cartwright and Edden tables, HarmonicTable.admittances() divides the measured tides
+by it, and Basin is fitted to two of those ratios.
+
+To line the model up with real dates, TideSystem.on(when) starts the Moon and the
+Sun where the mean Moon and Sun were (mean_longitudes), and
+HarmonicTable.expected_fit() carries NOAA's published M2 and S2 to a given year
+(m2_node_factor for the Moon's 18.6-year cycle).
+
+Each Material also has a measured strength, and Moon.crush_ratio compares it with
+the pressure at the Moon's centre (Body.central_pressure).
 """
 import csv
 import math
@@ -68,7 +81,8 @@ TARGETS = {
 
 @dataclass(frozen=True)
 class Material:
-    """What a moon is made of. Density sets the mass, and so the tide."""
+    """What a moon is made of. Density sets the mass, and so the tide; strength sets
+    how far past breaking its own weight squeezes it (Moon.crush_ratio)."""
     name: str
     density: float       # g/cm^3
     color: str
@@ -199,11 +213,6 @@ class Orbiter(Body):
         """Direction of the body from Earth's centre, radians from +x."""
         return math.radians(self.phase_deg) + 2 * math.pi * np.asarray(t_hours) / (self.period_days * 24)
 
-    def position(self, t_hours):
-        """(x, y) in metres, Earth's centre at the origin."""
-        a = self.angle(t_hours)
-        return self.distance * np.cos(a), self.distance * np.sin(a)
-
     @property
     def tide_scale(self):
         """Equilibrium tide height scale (m): (M / M_earth) * R_earth^4 / d^3."""
@@ -268,6 +277,7 @@ class Sun(Orbiter):
 
     @classmethod
     def real(cls, phase_deg=0.0):
+        """The real Sun, phase_deg degrees round from +x at t = 0."""
         return cls(name="sun", mass=SUN_MASS, radius=6.957e8, color="#f6a700",
                    distance=SUN_DISTANCE, period_days=YEAR_DAYS, phase_deg=phase_deg)
 
@@ -279,6 +289,7 @@ class Earth(Body):
 
     @classmethod
     def real(cls):
+        """The real Earth, turning once a sidereal day."""
         return cls(name="earth", mass=EARTH_MASS, radius=EARTH_RADIUS, color="#3f7fbf")
 
     def spin_angle(self, t_hours):
@@ -294,7 +305,7 @@ class Earth(Body):
 class Ocean:
     """The waves on the planet: the equilibrium tide surface Earth's ocean takes on.
 
-    Heights are metres above mean sea level. The two bulges (one facing each
+    Heights are metres above the undisturbed (tide-free) sea surface. The two bulges (one facing each
     pulling body, one on the far side) stay put while the Earth turns under them,
     which is why a site sees two high tides a day.
     """
@@ -386,10 +397,12 @@ class TideSystem:
 
     @property
     def m2_period(self):
+        """Hours between the Moon's high tides: 12.42 for the real Moon."""
         return self.semidiurnal_period(self.moon)
 
     @property
     def s2_period(self):
+        """Hours between the Sun's high tides: 12.00."""
         return self.semidiurnal_period(self.sun)
 
     @property
@@ -430,6 +443,7 @@ class Observations:
     @classmethod
     def load(cls, path=DATA / "battery_hourly_2024.csv", site=THE_BATTERY,
              column="water_level_m"):
+        """Read one column of an hourly NOAA CSV, with the first row's time as start."""
         with open(path) as f:
             rows = list(csv.DictReader(f))
         levels = np.array([float(r[column]) for r in rows])
@@ -452,6 +466,7 @@ class HarmonicTable:
 
     @classmethod
     def load(cls, path=DATA / "battery_harcon.csv"):
+        """Read NOAA's constituent table (amplitudes in metres, phases on GMT)."""
         amp, pha, spd = {}, {}, {}
         with open(path) as f:
             for row in csv.DictReader(f):
@@ -459,18 +474,6 @@ class HarmonicTable:
                 pha[row["name"]] = float(row["phase_gmt_deg"])
                 spd[row["name"]] = float(row["speed_deg_per_hr"])
         return cls(amp, pha, spd)
-
-    def predict(self, t_hours):
-        """h(t) = sum A cos(speed*t - phase), with t in hours UTC from the epoch.
-
-        No node factors or equilibrium arguments, so this is the shape of the
-        tide rather than a NOAA-grade prediction.
-        """
-        t = np.asarray(t_hours, dtype=float)
-        out = np.zeros_like(t)
-        for name, a in self.amplitudes.items():
-            out += a * np.cos(np.radians(self.speeds[name] * t - self.phases_gmt[name]))
-        return out
 
     def expected_fit(self, name, start, hours):
         """(amplitude in m, phase in degrees) that fit_constituents in analysis.py

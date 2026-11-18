@@ -6,11 +6,12 @@ told otherwise), with the tide exaggerated so it can be seen at all; the red dot
 the site being carried round by the Earth's spin. The Moon is drawn to scale in size
 but not in distance.
 
-build_figure() does all the drawing, and both this script and app.py call it.
+build_figure() draws the animation, and both this script and app.py call it.
 draw_time_series() draws the app's other figure: the tide against time for both
 Moons, optionally with the chosen Moon's tide split into its lunar and solar parts.
 draw_admittance() draws the third: how much New York Harbour amplifies each tide,
-against the one-oscillator resonance fitted to it (objects.Basin).
+against the one-oscillator resonance fitted to it (objects.Basin). main.py also
+uses it for docs/figures/resonance.png.
 
 Run, from the repository root:
      python3 code/animate.py            (rock vs cheese, saves docs/figures/tide_cheese.gif)
@@ -31,7 +32,7 @@ from objects import FIGURES, FIT_ON, MATERIALS, THE_BATTERY, TideSystem
 ORBIT_RADIUS = 2.35         # where the Moon is drawn, in Earth radii (not to scale)
 SUN_RADIUS = 3.05           # where the Sun glyph sits
 OCEAN_SHELL = 0.21          # mean ocean thickness as drawn, in Earth radii
-MAX_BULGE = 0.17            # how far the real Moon's biggest tide sticks out, drawn
+MAX_BULGE = 0.17            # how deep the real Moon's deepest low tide is drawn
 LIMIT = 3.35
 MOON_DRAW_RADIUS = 0.273    # the Moon really is 0.273 Earth radii across
 FIGSIZE = (10, 7.2)         # inches
@@ -119,7 +120,8 @@ def build_figure(system_a, system_b, site, days, step=1.0, scale=None, fig=None)
 
     scale is the height exaggeration (Earth radii drawn per metre of tide). Both
     panels share it, so a smaller bulge always means a smaller tide. Left out, it
-    is fitted so that system_a's largest tide at this site sticks out MAX_BULGE.
+    is fitted so that system_a's largest tide at this site, high or low, is drawn
+    MAX_BULGE from the mean (at The Battery that is the low tide, as fixed_scale says).
 
     fig is an empty Figure to draw into. Left out, it is a new pyplot figure, which
     --show needs. The app passes a plain Figure instead, because pyplot keeps every
@@ -306,6 +308,7 @@ def draw_admittance(basin, admittances, speeds, system=None, fig=None):
 
 
 def main():
+    """Render the GIF (or one still, or a live window) from the command line."""
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("material", nargs="?", default="cheese",
                     choices=[m for m in MATERIALS if m != "rock"],
