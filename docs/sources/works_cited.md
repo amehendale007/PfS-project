@@ -142,12 +142,12 @@ https://doi.org/10.1175/1520-0485(1971)001%3C0032:ROTATC%3E2.0.CO;2.
 | Cartwright and Edden; Sutterley et al., "cte1973_tab.txt" | The equilibrium amplitudes H of the nine semidiurnal tides | `data/cartwright_edden_1973_semidiurnal.csv`, `objects.equilibrium_amplitude` |
 | Cartwright and Tayler | The harmonic expansion and normalisation that Cartwright and Edden correct | `objects.equilibrium_amplitude` |
 | Sutterley et al., "pyTMD" | The software the coefficient file comes from | `data/README.md` |
-| Doodson | The coefficients in the plan's first admittance table (unnormalised, since corrected) | `plan_of_work.md`, README caveats |
+| Doodson | The coefficients in the plan's first admittance table (unnormalised, since corrected) | `plan_of_work.md`, README "How it was built" |
 | Meeus | The mean longitudes of the Moon and the Sun, and of the Moon's node, on a given date | `objects.mean_longitudes`, `TideSystem.on` |
 | Schureman | M2's node factor (f and u over the 18.6-year cycle), and carrying NOAA's published phases to a given year | `objects.m2_node_factor`, `HarmonicTable.expected_fit`, README "Against the NOAA data" |
 | Munk and Cartwright | Admittance and the response method (the "NOAA measured" row), and the radiational tide | README "The harbour's resonance", app expander |
 | Zetler | Radiational tides on US coasts, the likely reason S2 is weaker than the fit predicts | README "The harbour's resonance" |
-| Garrett and Munk | The "age of the tide", the phase delay one oscillator can't reproduce | README caveats |
+| Garrett and Munk | The "age of the tide", the phase delay one oscillator can't reproduce | README "What the model does not do" |
 | Williams, "Earth Fact Sheet", "Moon Fact Sheet", "Sun Fact Sheet" | Masses, radii, distances, orbital and rotation periods, the Moon's density (3.344 g/cm³) | `objects.py` constants, `MATERIALS["rock"]` |
 | "Newtonian Constant of Gravitation" | G | `objects.G` |
 | "Iron" | Density of iron, 7.874 g/cm³ (7.87 used) | `MATERIALS["iron"]` |
