@@ -1,7 +1,7 @@
 # Build journal
 
 **Atharv Mehendale — 02-120 Programming for Scientists, Fall 2026**
-**Checkpoint 2, written 7 November 2026**
+**Checkpoint 2, written 7 November 2026. Section 5 and the last five sessions in the table were added on 18 November.**
 
 This is the readable version of the project's history: what I set out to do, what got built
 each week, what broke, and what changed my mind along the way. The raw Claude Code session
@@ -217,6 +217,101 @@ held back even further.
 
 ---
 
+## 5. After checkpoint 2: 13 to 18 November
+
+*Added on 18 November. Sections 1–4 are kept as they were written for checkpoint 2, so some
+of what they say turned out differently. This section says how.*
+
+### 13 November: understanding it, and a broken CI
+
+- I asked Claude to explain everything built so far in enough detail to present it in
+  class, then to quiz me on it: three rounds of ten multiple-choice questions, until I had
+  it straight.
+- **What broke:** I had moved the test files into a `test/` folder on GitHub's website.
+  Every CI run after that failed with `ModuleNotFoundError: No module named 'analysis'`,
+  because the tests could no longer find the modules they import. Moving them back made CI
+  green again.
+
+### 17 November: the app goes live, and the harbour's resonance
+
+- **3.1, the deploy.** The app went live on Streamlit Community Cloud, a day before the
+  plan's date and three days before the course deadline. The repository is private, so
+  Streamlit needed access to it, and then the app itself had to be made public. **What
+  broke:** the first deploy sat at "Solving environment" for more than eight minutes.
+  Streamlit Cloud prefers an `environment.yml` at the top of the repository over
+  `requirements.txt`, and its conda install hung. Moving `environment.yml` into its own
+  folder made it install with pip instead, and the app came up.
+- **3.2, the resonance, which was the follow-up to section 3.** **What changed my mind:**
+  the admittances in section 3 (0.897, 0.739 and 0.303) were about six times too small. The
+  Doodson coefficients the plan used were missing their normalisation, which is the caveat
+  section 3 flagged. Against the Cartwright and Edden (1973) tables they are 5.81 for N2,
+  4.78 for M2 and 1.96 for S2, but the shape held: a threefold fall from N2 to S2. A damped
+  oscillator fitted exactly to M2 and N2 rang at 13.48 h with Q = 9.86 and predicted the
+  four held-out lunar tides to within about 30%. It overshot S2 by 79%, which points to the
+  radiational tide section 3 already worried about. T2 and S2 are only one cycle a year
+  apart, yet S2 is amplified much less, and no harbour can split two frequencies that close.
+- **The answer changed.** Section 3 guessed the harbour would hold a cheese Moon's tide back
+  even further. It did shrink the range further, to 44% of today's on the measured tides,
+  but it also made the Sun's job harder. In equilibrium theory the Sun wins below
+  1.54 g/cm³, but on NOAA's measured tides only below 0.64 g/cm³, so at The Battery a cheese
+  Moon still sets the time of high water.
+- **What broke:** right after that push, the live app showed an `ImportError`, even though
+  CI was green. Streamlit Cloud had run the new `app.py` with the old `analysis.py` still
+  loaded. Rebooting the app fixed it. Since then, a browser stays open on the app during
+  every push that changes the code, which makes it reload cleanly.
+- The data went into `data/`, and every source into an MLA works cited. An independent check
+  of the whole repository found real errors, which were fixed: a wrong claim about the FFT
+  in the README, a 5.09 that should have been 5.08 (the same ratio as in section 3's table),
+  and a crash in `animate.py --frame`. CI moved to Python 3.10 and 3.14. I decided the cheese
+  density, 1.10 g/cm³, is a creative choice rather than something to cite, and that I'd
+  write my own paragraph on why it's realistic.
+- I wrote `updated_plan_of_work.md`: everything still left, rescheduled so that the whole
+  project, video included, is finished by 30 November.
+
+### 18 November: the science finished, and the polish
+
+- **3.3, datum, time zone and phase.** All 8,784 rows of my data turned out to be identical
+  to NOAA's own download on mean sea level in GMT, so the assumption from 9 October was
+  right. Carried to 1 January 2024, NOAA's published M2 phase is 130.3°, and my fit to the
+  data gives 130.5°. **What changed my mind:** the "within 4%" in section 3 wasn't
+  scatter. The tilt of the Moon's orbit swings back and forth over 18.6 years, and 2024 was
+  near a major lunar standstill, when M2 is at its weakest. NOAA's own figure for 2024 is
+  0.647 m, exactly my fit. The model also showed *when* high water comes: 7.95 hours after
+  the Moon crosses overhead. The resonance accounts for 5.12 h of that, and a single
+  oscillator can never lag by more than 6.21 h, so the rest is the tide travelling in from
+  the Atlantic.
+- **4.1, could a cheese Moon hold itself up?** **What changed my mind, twice:** first, the
+  plan's test failed the real Moon too. Its centre is squeezed 18 times past what rock can
+  take, because bodies that big are held up by pressure, not strength. Second, measured
+  Cheddar breaks at about 70 kPa, not the plan's 1 MPa, so a cheese Moon is squeezed about
+  7,300 times past its strength. But the plan's line that "the centre stops being cheese"
+  was wrong. 0.51 GPa is the pressure food factories use to pressure-treat cheese, and what
+  comes out is still cheese.
+- Every source, tool and reference went into one `citations.md`. The repository was sorted
+  into `code/`, `data/` and `docs/`. This time the tests' imports moved with them (the
+  lesson from 13 November), and `app.py` stayed at the top so the live app kept its address.
+- **4.3, the polish:** CI now fails on any lint warning, the project has an MIT licence,
+  and two unused functions were deleted. A second independent read-through found no bugs in
+  the code, but it did find a dead link and a few claims that went further than the results.
+- **4.2:** the README was rewritten in the past tense, with every caveat collected into one
+  "What the model does not do" section.
+
+The test suite grew from 94 at checkpoint 2 to 147. What's left is my paragraph on the
+cheese density, the video, the `v1.0` tag, a final journal check and submitting.
+
+### What I'd add to section 4
+
+- **Check what depends on where a file is before moving it.** The 13 November CI failure
+  came from moving files without their imports. The 18 November reorganisation moved 22
+  files and broke nothing, because every path was fixed in the same commit and checked in a
+  fresh copy of the repository.
+- **Re-check every number taken from a plan before building on it.** Both big corrections in
+  this stretch, the admittance normalisation and the cheese strength, were numbers the plan
+  had stated confidently.
+- **Watch the live app, not just CI.** A green CI run didn't mean the live app worked.
+
+---
+
 ## The raw session logs
 
 Each row links to the readable copy. The `.jsonl` file with the same name in
@@ -238,3 +333,8 @@ Each row links to the readable copy. The `.jsonl` file with the same name in
 | 6 Nov | [`d5c00cc8`](journal/readable/d5c00cc8-9885-4a2f-91e1-01f38409b50e.md) | 2.1 the controls, 2.2 the comparison view |
 | 7 Nov | [`fac5a91c`](journal/readable/fac5a91c-2eee-4464-bd56-c4961af20326.md) | 2.3 tide over time |
 | 7 Nov | [`64ff8234`](journal/readable/64ff8234-6f98-457a-9add-5863d1888216.md) | 2.4 the readout strip; this journal |
+| 13 Nov | [`5fa01787`](journal/readable/5fa01787-1f8b-4e11-8faa-8507020adaf4.md) | Progress check, an explanation for class and three practice quizzes; CI fixed after the tests were moved into `test/` and back |
+| 17 Nov | [`6a4add48`](journal/readable/6a4add48-91cf-42cc-9c9f-7c2104226fd9.md) | 3.1 the app deployed on Streamlit Community Cloud |
+| 17 Nov | [`d6b6155c`](journal/readable/d6b6155c-ad83-480c-8fac-4e543264d56a.md) | An estimate of the work left |
+| 17 Nov | [`6702c3d5`](journal/readable/6702c3d5-b25a-4257-9617-ba4a42abd41f.md) | 3.2 the harbour's resonance; data and sources folders with MLA citations; an independent audit; CI on Python 3.10 and 3.14; the updated plan |
+| 18 Nov | [`24a9d5fe`](journal/readable/24a9d5fe-45c8-404e-883e-cb638457c7ea.md) | 3.3 datum, time zone and M2 phase; 4.1 could a cheese Moon hold itself up; `citations.md`; the repository sorted into folders; 4.3 polish; 4.2 the README in the past tense; section 5 of this journal |
