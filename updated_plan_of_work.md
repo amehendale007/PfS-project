@@ -166,6 +166,16 @@ The demo line is then "a cheese Moon wouldn't collapse, but it would crush its o
 into something that isn't cheese any more". It's honest, and it's a better line than a bare
 pass or fail.
 
+> **Re-checked when 4.1 was built (18 November).** Measured strengths changed two numbers
+> and the demo line. Cheddar breaks at 34–107 kPa (Ak and Gunasekaran), not about 1 MPa, so
+> a cheese Moon is squeezed about **7,300** times past its strength, not 500. Intact basalt is
+> 266 MPa (Schultz), which makes the real Moon **18**. And 0.51 GPa is the pressure food is
+> pressure-treated at on purpose (400–600 MPa), cheese included, and it comes out as cheese
+> with its texture changed. So the centre would still be cheese. The line is now "a cheese
+> Moon wouldn't collapse, because nothing that big is held up by its strength, not even the
+> real Moon, and its centre would sit at the pressure food factories already put cheese
+> through".
+
 To build:
 - A `STRENGTHS` table (Pa, order of magnitude), with each value cited in
   `sources/works_cited.md`.
@@ -312,7 +322,7 @@ Carried over from the original plan, with the new tasks added. All of it is due 
       with its caveats
 - [x] Every data file is in `data/`, and every source is cited in MLA in `sources/`
 - [x] The datum and time zone are confirmed, and the M2 phase is compared with NOAA's (3.3)
-- [ ] The cheese Moon's survivability verdict is in the app and the README (4.1)
+- [x] The cheese Moon's survivability verdict is in the app and the README (4.1)
 - [ ] `README.md` is in the past tense, with final numbers, the live URL, the video link and
       the cheese-density paragraph (4.2, 4.6)
 - [ ] CI lints strictly, and there is a `LICENSE` (4.3)

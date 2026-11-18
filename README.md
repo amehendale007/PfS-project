@@ -90,6 +90,11 @@ The fitted resonance overestimates S2 (see below), so the measured column is the
 believe about which body wins. In short, a cheese Moon hands the equilibrium tide to the
 Sun, but in New York Harbour it would most likely still set the time of high water.
 
+And it would hold together: its centre would be squeezed far past what cheese can take,
+but so is the real Moon's past what rock can take, and the pressure there is about what
+food factories already put cheese through
+([Could a cheese Moon hold itself up?](#could-a-cheese-moon-hold-itself-up)).
+
 ## How I know it's right
 
 The proposal named four checks, and the model has to pass all of them with the real Moon
@@ -295,9 +300,9 @@ print(TideSystem.with_moon("rock").validate())
 | `objects.py` | The model. Every object the simulator needs, and no printing or plotting. |
 | `analysis.py` | Measurements on a tide series: dominant period, spring and neap ranges, constituent fits, the app's readouts, each Moon's tide at the real coast, and M2's phase five ways. |
 | `main.py` | Runs the four checks, compares the materials, compares against the NOAA data, fits and tests the harbour's resonance, and compares when M2's high water comes. |
-| `app.py` | The Streamlit web app: the controls, readout strip, comparison view, tide over time and the real-coast section. |
+| `app.py` | The Streamlit web app: the controls (with the pressure at the Moon's centre under the density slider), readout strip, comparison view, tide over time and the real-coast section. |
 | `animate.py` | Draws the animations and every figure the app shows. |
-| `test_*.py` | The pytest suite (134 tests): the model and its validation targets, the readouts, the resonance, the timing of high water, the figures, and the app run through Streamlit's test harness. |
+| `test_*.py` | The pytest suite (147 tests): the model and its validation targets, the readouts, the resonance, the timing of high water, whether a cheese Moon holds itself up, the figures, and the app run through Streamlit's test harness. |
 | `requirements.txt`, `conda/environment.yml` | Dependencies for pip (also what Streamlit Cloud uses) and for conda. |
 | `.github/workflows/tests.yml` | CI: lint and run the tests on Python 3.10 and 3.14 (the live app's version) on every push. |
 | `ANIMATIONS.md` | The rendered animations, with a legend for how to read them. |
@@ -313,9 +318,11 @@ print(TideSystem.with_moon("rock").validate())
 
 Inside `objects.py`:
 
-- `Material` and `MATERIALS` — rock, cheese, ice, iron and a massless Moon, with densities.
+- `Material` and `MATERIALS` — rock, cheese, ice, iron and a massless Moon, with densities
+  and strengths.
 - `Body` → `Orbiter` → `Moon` / `Sun`, and `Earth`. A `Moon` is built from a density, keeps
-  the real Moon's radius, and gets a Kepler-corrected orbital period.
+  the real Moon's radius, and gets a Kepler-corrected orbital period. `Body.central_pressure`
+  and `Moon.crush_ratio` ask whether it could hold itself up.
 - `Ocean` — the tide surface itself: the height all the way round a circle of latitude,
   the height at one site, and the lunar and solar parts separately.
 - `TideSystem` — an Earth, a Moon and a Sun together, with `tide_at`, `force_ratio`,
@@ -356,11 +363,46 @@ The simplifications, all of which are worth knowing when reading the output:
   download. They were confirmed afterwards against NOAA's API
   ([When high water comes](#when-high-water-comes)).
 
-## Where this is going
+## Could a cheese Moon hold itself up?
 
-The direction from the proposal still open is whether a cheese Moon could survive its own
-gravity at all. `Body.central_pressure` already gives 0.51 GPa at the centre of a cheese
-Moon against 4.71 GPa for rock, which is the start of that question.
+The proposal's other question was whether a cheese Moon could survive its own gravity.
+`Body.central_pressure` gives the pressure at the centre of a uniform sphere,
+3GM²/8πR⁴, and `Moon.crush_ratio` divides it by the strength of the Moon's material, the
+squeeze from one side that crushes a sample of it in a press:
+
+| Moon | Pressure at the centre | Strength of the material | Pressure / strength |
+|---|---|---|---|
+| **rock (the real Moon)** | **4.71 GPa** | **266 MPa**, intact basalt (Schultz) | **18** |
+| **cheese** | **0.51 GPa** | **70 kPa**, Cheddar, measured at 34–107 kPa (Ak and Gunasekaran) | **7,300** |
+| ice | 0.36 GPa | 15 MPa, measured at 5–25 MPa (Petrovic) | 24 |
+| iron | 26.1 GPa | 170 MPa, 99.8% pure iron (Obayi et al.) | 150 |
+| no mass at all | 0 | — | — |
+
+**Every one of them is squeezed past its strength, the real Moon included**, so "is the
+pressure bigger than the strength?" can't be the test, because the real Moon would fail it.
+Bodies this big aren't held up by their strength at all. A squeeze from every side at once
+compresses a material rather than crushing it, so what holds a Moon up is the pressure of
+the material beneath each layer. Strength decides only how well a body can hold a shape
+against its own gravity, which is why moons are round and small asteroids aren't. By that
+measure, a cheese Moon is the real Moon's case about 400 times over (7,300 against 18). It
+wouldn't collapse, and it would be round, like the real one.
+
+**What the pressure does to the cheese.** 0.51 GPa is about the pressure that food
+factories use on purpose. High-pressure processing squeezes packaged food at about
+400–600 MPa (Balasubramaniam et al.), and cheese is one of the foods treated that way.
+It kills most of the bacteria and rearranges the cheese's proteins and fats, which changes
+its texture, but what comes out is still cheese (Núñez et al.). So the middle of a cheese
+Moon would still be cheese: pressure-treated cheese.
+
+The limits:
+
+- The strengths are good to an order of magnitude. Each is the middle of a measured range,
+  for one kind of rock, cheese, ice or iron, tested in a lab over seconds or minutes. The
+  gap between 7,300 and 18 doesn't depend on those details.
+- The pressure is for a Moon of uniform density. Squeezed material gets denser, so the true
+  pressure at each centre is somewhat higher.
+- Food is pressure-treated for minutes. Nobody has kept cheese at 0.5 GPa for billions of
+  years.
 
 ## Data and sources
 

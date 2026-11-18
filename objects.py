@@ -72,17 +72,21 @@ class Material:
     color: str
     label: str           # short name for a legend or an axis title
     headline: str        # how to say it in a sentence
+    strength: float = None   # Pa: the squeeze from one side that crushes it; None if unknown
 
 
 # Densities: rock is the real Moon's mean density (NASA's Moon fact sheet gives 3.344),
 # iron is pure iron (7.874, PubChem), ice is ice at 0 °C (0.9162, The Engineering
 # ToolBox). Cheese is the proposal's working value, about that of a hard cheese.
+# Strengths, each the middle of a measured range and good to an order of magnitude: intact
+# basalt 266 ± 98 MPa (Schultz), Cheddar 34 to 107 kPa (Ak and Gunasekaran), ice 5 to
+# 25 MPa (Petrovic), and 99.8% pure iron yields at 170 MPa as supplied (Obayi et al.).
 MATERIALS = {
     m.name: m for m in (
-        Material("rock", 3.34, "#9e9e9e", "rock", "The real Moon"),
-        Material("cheese", 1.10, "#f2c14e", "cheese", "If the Moon were made of cheese"),
-        Material("ice", 0.92, "#56a7c4", "ice", "If the Moon were made of ice"),
-        Material("iron", 7.87, "#8c5a4a", "iron", "If the Moon were made of iron"),
+        Material("rock", 3.34, "#9e9e9e", "rock", "The real Moon", 266e6),
+        Material("cheese", 1.10, "#f2c14e", "cheese", "If the Moon were made of cheese", 70e3),
+        Material("ice", 0.92, "#56a7c4", "ice", "If the Moon were made of ice", 15e6),
+        Material("iron", 7.87, "#8c5a4a", "iron", "If the Moon were made of iron", 170e6),
         Material("none", 0.00, "#9467bd", "massless", "If the Moon had no mass at all"),
     )
 }
@@ -176,7 +180,8 @@ class Body:
     def central_pressure(self):
         """Pressure at the centre (Pa) for a uniform sphere: 3GM^2 / (8 pi R^4).
 
-        This is the cheap way to ask whether a cheese Moon could hold itself up.
+        This is the cheap way to ask whether a cheese Moon could hold itself up
+        (Moon.crush_ratio compares it with the material's strength).
         """
         return 3 * G * self.mass**2 / (8 * math.pi * self.radius**4)
 
@@ -240,6 +245,19 @@ class Moon(Orbiter):
     def mass_fraction(self):
         """Mass as a fraction of the real Moon's."""
         return self.density / MATERIALS["rock"].density
+
+    @property
+    def crush_ratio(self):
+        """Pressure at the centre over the strength of what the Moon is made of.
+
+        Above 1, the Moon's own weight squeezes its centre harder than would crush a
+        sample of it in a press. Any body this big is far past 1 (the real Moon is
+        about 18) and is held up by pressure, not strength: a squeeze from every side
+        at once compresses a material rather than crushing it. None for a material
+        with no strength given, which includes a custom density and a massless Moon.
+        """
+        strength = self.material.strength
+        return None if strength is None else self.central_pressure / strength
 
 
 @dataclass

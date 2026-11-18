@@ -147,6 +147,27 @@ def test_massless_moon_raises_no_tide_at_all():
     assert "Your Moon raises no tide at all" in at.warning[0].value
 
 
+def squeeze_line(at):
+    """The line under the density slider (task 4.1)."""
+    return next(c.value for c in at.sidebar.caption if c.value.startswith("Centre:"))
+
+
+def test_squeeze_line_compares_the_centre_with_the_materials_strength():
+    cheese = squeeze_line(run_app())
+    assert cheese.startswith("Centre: **0.51 GPa**, 7,300× what cheese can take.")
+    assert cheese.endswith("the real one's centre is 18× past rock's.")
+    assert squeeze_line(run_app(material="rock")) == (
+        "Centre: **4.71 GPa**, 18× what rock can take. "
+        "Moons this big are held up by pressure, not strength.")
+
+
+def test_squeeze_line_follows_the_density_slider():
+    assert squeeze_line(run_app(density=2.00)) == (
+        "Centre: **1.69 GPa** (the real Moon's: 4.71 GPa).")       # custom: no strength known
+    assert squeeze_line(run_app(material="none")) == "Centre: no mass, so no pressure."
+    assert "150× what iron can take" in squeeze_line(run_app(material="iron"))
+
+
 def test_comparison_view_is_drawn():
     at = run_app(material="iron", latitude=0.0, hour=200)
     assert len(figures(at)) == 3                # it, the time series, the coast's resonance

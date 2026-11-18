@@ -9,6 +9,8 @@ The four controls (plan of work, task 2.1) are in the sidebar. The material
 dropdown and the density slider set the same quantity, so they follow one rule:
 choosing a material moves the slider to its density, and moving the slider
 relabels the Moon as whichever material has that density, or "custom" if none does.
+Under the slider, one line (task 4.1) gives the pressure at the Moon's centre and
+how many times over that would crush its material.
 
 The comparison view (task 2.2) is animate.py's figure, real Moon on the left and
 the chosen one on the right, with a slider to scrub through time.
@@ -86,6 +88,26 @@ READOUTS = [
 ]
 
 
+def two_figures(x):
+    """A number to two significant figures, with thousands separators: 7,300 or 18."""
+    return f"{float(f'{x:.2g}'):,.0f}"
+
+
+def squeeze(moon):
+    """The line under the density slider: how hard the Moon's own weight squeezes its
+    centre, against what its material can take (Moon.crush_ratio)."""
+    if moon.mass == 0:
+        return "Centre: no mass, so no pressure."
+    line = f"Centre: **{moon.central_pressure / 1e9:.2f} GPa**"
+    if moon.crush_ratio is None:
+        return f"{line} (the real Moon's: {REAL.moon.central_pressure / 1e9:.2f} GPa)."
+    line += (f", {two_figures(moon.crush_ratio)}× what {moon.material.label} can take. "
+             f"Moons this big are held up by pressure, not strength")
+    if moon.material.name == "rock":
+        return line + "."
+    return line + f": the real one's centre is {two_figures(REAL.moon.crush_ratio)}× past rock's."
+
+
 def describe(name):
     """How a dropdown entry reads, e.g. "cheese (1.10 g/cm³)"."""
     if name == CUSTOM:
@@ -125,6 +147,7 @@ with st.sidebar:
                  key="material", on_change=material_chosen)
     st.slider("Moon density (g/cm³)", 0.0, 8.0, step=0.01,
               key="density", on_change=density_moved)
+    squeeze_line = st.empty()       # filled in once the Moon is built, below
     st.slider("Latitude (° north)", -90.0, 90.0, step=0.1, format="%.1f°", key="latitude",
               help=f"Starts at The Battery, New York ({THE_BATTERY.latitude}°N).")
     days = st.slider("Time window (days)", 1, 60, key="days")
@@ -143,6 +166,7 @@ material, density, latitude = (st.session_state.material, st.session_state.densi
 
 # A named material keeps its own label and colour; a custom density gets made up ones.
 system = TideSystem.with_moon(material if material in MATERIALS else density)
+squeeze_line.caption(squeeze(system.moon))
 site = Site(latitude_label(latitude), latitude, THE_BATTERY.longitude)
 mine, real = readouts(system, site), readouts(REAL, site)
 # readouts() hands back one of the two periods it was given, so this is exact.
@@ -283,6 +307,8 @@ bends a little.
 st.divider()
 st.caption("**Data and sources.** Water levels and harmonic constants: NOAA CO-OPS station "
            "8518750, The Battery, NY. Equilibrium amplitudes: Cartwright and Edden (1973). "
-           "Physical constants: NASA's Earth, Moon and Sun fact sheets and CODATA 2022. The "
+           "Physical constants: NASA's Earth, Moon and Sun fact sheets and CODATA 2022. "
+           "Strengths: Schultz (1995) for basalt, Ak and Gunasekaran (1992) for Cheddar, "
+           "Petrovic (2003) for ice and Obayi et al. (2016) for iron. The "
            "full works cited, in MLA style, is `sources/works_cited.md` in the project "
            "repository, and `data/README.md` describes every data file.")

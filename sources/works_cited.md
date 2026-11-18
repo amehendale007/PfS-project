@@ -6,6 +6,15 @@ show the date they were consulted. NOAA's water levels and harmonic constants we
 downloaded on 6 October 2026 and its datums and predictions on 18 November 2026. Everything
 else was checked on 17 or 18 November 2026.
 
+Ak, M. M., and S. Gunasekaran. "Stress-Strain Curve Analysis of Cheddar Cheese under
+Uniaxial Compression." *Journal of Food Science*, vol. 57, no. 5, 1992, pp. 1078–81,
+https://doi.org/10.1111/j.1365-2621.1992.tb11268.x.
+
+Balasubramaniam, V. M., et al. "Preserving Foods through High-Pressure Processing." *Food
+Technology*, vol. 62, no. 11, Nov. 2008,
+www.ift.org/news-and-publications/food-technology-magazine/issues/2008/november/features/preserving-foods-through-high-pressure-processing.
+Accessed 18 Nov. 2026.
+
 Cartwright, D. E., and A. C. Edden. "Corrected Tables of Tidal Harmonics." *Geophysical
 Journal of the Royal Astronomical Society*, vol. 33, no. 3, 1973, pp. 253–64,
 https://doi.org/10.1111/j.1365-246X.1973.tb03420.x.
@@ -57,6 +66,21 @@ Sciences*, vol. 259, no. 1105, 1966, pp. 533–81, https://doi.org/10.1098/rsta.
 "Newtonian Constant of Gravitation." *The NIST Reference on Constants, Units, and
 Uncertainty*, National Institute of Standards and Technology, 2022 CODATA recommended
 values, physics.nist.gov/cgi-bin/cuu/Value?bg. Accessed 17 Nov. 2026.
+
+Núñez, Manuel, et al. "High Pressure Processing of Cheese: Lights, Shadows and Prospects."
+*International Dairy Journal*, vol. 100, 2020, article 104558,
+https://doi.org/10.1016/j.idairyj.2019.104558.
+
+Obayi, Camillus Sunday, et al. "Effect of Grain Sizes on Mechanical Properties and
+Biodegradation Behavior of Pure Iron for Cardiovascular Stent Application." *Biomatter*,
+vol. 6, no. 1, 2016, article e959874, https://doi.org/10.4161/21592527.2014.959874.
+
+Petrovic, J. J. "Review: Mechanical Properties of Ice and Snow." *Journal of Materials
+Science*, vol. 38, no. 1, 2003, pp. 1–6, https://doi.org/10.1023/A:1021134128038.
+
+Schultz, Richard A. "Limits on Strength and Deformation Properties of Jointed Basaltic Rock
+Masses." *Rock Mechanics and Rock Engineering*, vol. 28, no. 1, 1995, pp. 1–15,
+https://doi.org/10.1007/BF01024770.
 
 Schureman, Paul. *Manual of Harmonic Analysis and Prediction of Tides*. Rev. ed., U.S. Coast
 and Geodetic Survey, 1958. Special Publication 98.
@@ -130,6 +154,8 @@ https://doi.org/10.1175/1520-0485(1971)001<0032:ROTATC>2.0.CO;2.
 | "Ice - Thermal Properties" | Density of ice at 0 °C, 0.9162 g/cm³ (0.92 used) | `MATERIALS["ice"]` |
 | "What Causes Tides?" | The Sun's tide-raising force is about half the Moon's (the 2.2 validation target) | README "How I know it's right" |
 | "Tidal Variations" | Two spring and two neap tides per lunar month (the 14.77-day target) | README "How I know it's right" |
+| Schultz; Ak and Gunasekaran; Petrovic; Obayi et al. | The strengths of basalt (266 MPa), Cheddar (70 kPa, from 34–107), ice (15 MPa, from 5–25) and pure iron (170 MPa), against which each Moon's central pressure is compared | `MATERIALS` in `objects.py`, `Moon.crush_ratio`, README "Could a cheese Moon hold itself up?", the app's line under the density slider |
+| Balasubramaniam et al.; Núñez et al. | Food is pressure-treated at about 400–600 MPa, cheese among it, and comes out as cheese with its proteins, fats and texture changed | README "Could a cheese Moon hold itself up?" |
 | Harris et al.; Hunter; *Streamlit* | The numerical, plotting and web-app libraries | all code |
 
 **A choice, not a citation.** The cheese density, 1.10 g/cm³, was picked for the thought
