@@ -1,7 +1,7 @@
 # Build journal
 
 **Atharv Mehendale — 02-120 Programming for Scientists, Fall 2026**
-**Checkpoint 2, written 7 November 2026. Section 5 and the last five sessions in the table were added on 18 November.**
+**Checkpoint 2, written 7 November 2026. Section 5 and the sessions after checkpoint 2 in the table were added on 18 November and brought up to date on 20 November.**
 
 This is the readable version of the project's history: what I set out to do, what got built
 each week, what broke, and what changed my mind along the way. The raw Claude Code session
@@ -217,10 +217,11 @@ held back even further.
 
 ---
 
-## 5. After checkpoint 2: 13 to 18 November
+## 5. After checkpoint 2: 13 to 20 November
 
-*Added on 18 November. Sections 1–4 are kept as they were written for checkpoint 2, so some
-of what they say turned out differently. This section says how.*
+*Added on 18 November and brought up to date on 20 November. Sections 1–4 are kept as they
+were written for checkpoint 2, so some of what they say turned out differently. This section
+says how.*
 
 ### 13 November: understanding it, and a broken CI
 
@@ -296,6 +297,15 @@ of what they say turned out differently. This section says how.*
 - **4.2:** the README was rewritten in the past tense, with every caveat collected into one
   "What the model does not do" section.
 
+### 20 November: the journal checked before it was collected
+
+- Before the course collected the journal, I checked that every session was on GitHub. All
+  19 sessions up to 18 November were there, in both the raw and the readable form, including
+  the three the course's hook can't see (two started from my home folder and one in a
+  worktree), which were copied in by hand earlier. The only thing missing was the end of the
+  18 November session, because a session's last reply is written to its log after its last
+  commit. It went in with this session.
+
 The test suite grew from 94 at checkpoint 2 to 147. What's left is my paragraph on the
 cheese density, the video, the `v1.0` tag, a final journal check and submitting.
 
@@ -338,3 +348,4 @@ Each row links to the readable copy. The `.jsonl` file with the same name in
 | 17 Nov | [`d6b6155c`](journal/readable/d6b6155c-ad83-480c-8fac-4e543264d56a.md) | An estimate of the work left |
 | 17 Nov | [`6702c3d5`](journal/readable/6702c3d5-b25a-4257-9617-ba4a42abd41f.md) | 3.2 the harbour's resonance; data and sources folders with MLA citations; an independent audit; CI on Python 3.10 and 3.14; the updated plan |
 | 18 Nov | [`24a9d5fe`](journal/readable/24a9d5fe-45c8-404e-883e-cb638457c7ea.md) | 3.3 datum, time zone and M2 phase; 4.1 could a cheese Moon hold itself up; `citations.md`; the repository sorted into folders; 4.3 polish; 4.2 the README in the past tense; section 5 of this journal |
+| 20 Nov | [`e85c856b`](journal/readable/e85c856b-3f99-4d07-a3d7-fd06538b8ab3.md) | Every session checked on GitHub before the journal was collected; this journal brought up to date |
