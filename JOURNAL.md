@@ -316,6 +316,17 @@ says how.*
   the whole page, so the script moves it in stops instead: 1.60, where the Moon is still
   just ahead, then 1.50, where the period flips to 12.00 h. A first draft ran to
   almost 670 words, about five minutes, so it was cut to about 530.
+- **Why a cheese Moon holds up, in my own words.** I wanted to be able to explain 4.1
+  without notes, so I asked Claude why a cheese Moon doesn't collapse under half a
+  gigapascal at its centre. **What changed my mind:** I first put it down to Newton's third
+  law, but it's mostly the first. Each chunk of cheese is pulled in by gravity and pushed in
+  by the layers above, and the layers below push it back out just as hard, so it doesn't
+  move. The third law is how the layers pass the weight down to the centre, but its pairs of
+  forces act on different objects, so they never cancel each other. The pressure isn't a
+  threat to the Moon; it's what holds it up. Things get crushed when the squeeze is uneven:
+  harder from one side, like cheese in a press, or harder outside than inside, like an empty
+  can on the sea floor. A solid cheese Moon has neither, so it compresses a little and
+  stops. Only holes, like a Swiss cheese's, would be squeezed nearly shut.
 
 The test suite grew from 94 at checkpoint 2 to 147. What's left is recording the video, the
 `v1.0` tag, a final journal check and submitting.
@@ -360,3 +371,4 @@ Each row links to the readable copy. The `.jsonl` file with the same name in
 | 17 Nov | [`6702c3d5`](journal/readable/6702c3d5-b25a-4257-9617-ba4a42abd41f.md) | 3.2 the harbour's resonance; data and sources folders with MLA citations; an independent audit; CI on Python 3.10 and 3.14; the updated plan |
 | 18 Nov | [`24a9d5fe`](journal/readable/24a9d5fe-45c8-404e-883e-cb638457c7ea.md) | 3.3 datum, time zone and M2 phase; 4.1 could a cheese Moon hold itself up; `citations.md`; the repository sorted into folders; 4.3 polish; 4.2 the README in the past tense; section 5 of this journal |
 | 20 Nov | [`e85c856b`](journal/readable/e85c856b-3f99-4d07-a3d7-fd06538b8ab3.md) | Every session checked on GitHub before the journal was collected; this journal brought up to date; 4.6 why the cheese density is 1.10 g/cm³; 5.1 the video script |
+| 20 Nov | [`66280334`](journal/readable/66280334-bfb1-4a45-92ce-729b2b079b6c.md) | Why a cheese Moon holds up under its own pressure: balanced forces (Newton's first law more than the third), and why an even squeeze doesn't crush |
