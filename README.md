@@ -409,6 +409,7 @@ the top level where the tools that use them look for them.
 | **`docs/`** | |
 | `docs/proposal.md` | The original one-page proposal. |
 | `docs/ANIMATIONS.md` | The rendered animations, with a legend for how to read them. |
+| `docs/video_script.md` | The script for the demo video: what to show in the app and what to say, beat by beat. |
 | `docs/figures/` | Generated plots and animations. |
 | `docs/sources/` | [Works cited](docs/sources/works_cited.md) in MLA style, with what each source is used for, and [citations.md](docs/sources/citations.md): every source, tool and reference used in the project, in MLA style and Times New Roman 12. |
 
@@ -478,7 +479,7 @@ everything would be finished by 30 November. Both plans are kept as they were wr
 | 6–7 Nov | The app's controls, comparison view, tide over time and readouts; `JOURNAL.md` for checkpoint 2 |
 | 17 Nov | The app deployed; the harbour's resonance fitted and tested; data and sources organised; the updated plan |
 | 18 Nov | Datum, time zone and M2's phase; whether a cheese Moon could hold itself up; every source in `citations.md`; the repository sorted into folders; polish; this README |
-| 20 Nov | The journal checked before it was collected; why the cheese density is 1.10 g/cm³ |
+| 20 Nov | The journal checked before it was collected; why the cheese density is 1.10 g/cm³; the [video script](docs/video_script.md) |
 
 Two numbers in the plans were wrong, and both were caught by re-checking before relying on
 them:

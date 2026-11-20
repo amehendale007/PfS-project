@@ -310,9 +310,15 @@ says how.*
   points out that the exact number matters less than it looks: anything from 0.64 to
   1.54 g/cm³ gives the same two headline answers, and only the fitted resonance, whose
   crossover is 1.12, is sensitive to it.
+- **5.1, the video script**, in [`docs/video_script.md`](docs/video_script.md): six beats
+  in about four minutes, each with what to do in the live app and what to say. The plan
+  said to drag the density slider smoothly from rock to cheese, but every change redraws
+  the whole page, so the script moves it in stops instead: 1.60, where the Moon is still
+  just ahead, then 1.50, where the period flips to 12.00 h. A first draft ran to
+  almost 670 words, about five minutes, so it was cut to about 530.
 
-The test suite grew from 94 at checkpoint 2 to 147. What's left is the video, the `v1.0`
-tag, a final journal check and submitting.
+The test suite grew from 94 at checkpoint 2 to 147. What's left is recording the video, the
+`v1.0` tag, a final journal check and submitting.
 
 ### What I'd add to section 4
 
@@ -353,4 +359,4 @@ Each row links to the readable copy. The `.jsonl` file with the same name in
 | 17 Nov | [`d6b6155c`](journal/readable/d6b6155c-ad83-480c-8fac-4e543264d56a.md) | An estimate of the work left |
 | 17 Nov | [`6702c3d5`](journal/readable/6702c3d5-b25a-4257-9617-ba4a42abd41f.md) | 3.2 the harbour's resonance; data and sources folders with MLA citations; an independent audit; CI on Python 3.10 and 3.14; the updated plan |
 | 18 Nov | [`24a9d5fe`](journal/readable/24a9d5fe-45c8-404e-883e-cb638457c7ea.md) | 3.3 datum, time zone and M2 phase; 4.1 could a cheese Moon hold itself up; `citations.md`; the repository sorted into folders; 4.3 polish; 4.2 the README in the past tense; section 5 of this journal |
-| 20 Nov | [`e85c856b`](journal/readable/e85c856b-3f99-4d07-a3d7-fd06538b8ab3.md) | Every session checked on GitHub before the journal was collected; this journal brought up to date; 4.6 why the cheese density is 1.10 g/cm³ |
+| 20 Nov | [`e85c856b`](journal/readable/e85c856b-3f99-4d07-a3d7-fd06538b8ab3.md) | Every session checked on GitHub before the journal was collected; this journal brought up to date; 4.6 why the cheese density is 1.10 g/cm³; 5.1 the video script |
