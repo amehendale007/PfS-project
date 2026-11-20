@@ -57,7 +57,19 @@ tidal range dropped to 54% of today's.
 | ice | 0.92 | 0.28 | 0.60 | 0.226 | 12.00 h |
 | no mass at all | 0.00 | 0.00 | 0.00 | 0.141 | 12.00 h |
 
-<!-- 4.6: Atharv's paragraph on why 1.10 g/cm³ is a realistic density for a cheese Moon goes here. -->
+**Why 1.10 g/cm³.** The cheese density was my choice for the thought experiment, not a
+measurement, but it is a realistic one. Cheese is mostly water, milk fat and milk protein.
+Fat is lighter than water and protein is heavier, so cheese ends up close to water's
+1.00 g/cm³, and a little above it in a firm cheese with plenty of protein. 1.10 stands for a
+hard cheese, the kind that holds its shape. A real cheese Moon would also be squeezed denser
+towards its centre, which the model leaves out
+([What the model does not do](#what-the-model-does-not-do)). The exact number turned out to
+matter less than it looks. Any density from 0.64 to 1.54 g/cm³, ice's 0.92 included, gave
+the same two headline answers: the Sun took over the equilibrium tide, and on the measured
+tides the Moon kept the time of high water at The Battery
+([At the real coast](#at-the-real-coast)). Only the fitted resonance cared about the exact
+value, because the density below which the Sun wins in that model, 1.12 g/cm³, fell almost
+exactly on cheese and made a cheese Moon a near tie there.
 
 M2 itself kept its 12.42 h period whatever the Moon was made of, because that period is set
 by how fast the Earth turns under the Moon, not by how hard the Moon pulls. What changed was
@@ -451,9 +463,9 @@ experiment.
 
 ## How it was built
 
-I built the project in Claude Code sessions between 30 October and 18 November 2026. Every
+I built the project in Claude Code sessions between 30 October and 20 November 2026. Every
 session's log is in `journal/`, collected automatically by the course's hook, and
-[JOURNAL.md](JOURNAL.md) is the readable account of the build up to checkpoint 2. The work
+[JOURNAL.md](JOURNAL.md) is the readable account of the build. The work
 followed [plan_of_work.md](plan_of_work.md), written on 30 October, and, from 17 November,
 [updated_plan_of_work.md](updated_plan_of_work.md), which rescheduled what was left so that
 everything would be finished by 30 November. Both plans are kept as they were written.
@@ -466,6 +478,7 @@ everything would be finished by 30 November. Both plans are kept as they were wr
 | 6–7 Nov | The app's controls, comparison view, tide over time and readouts; `JOURNAL.md` for checkpoint 2 |
 | 17 Nov | The app deployed; the harbour's resonance fitted and tested; data and sources organised; the updated plan |
 | 18 Nov | Datum, time zone and M2's phase; whether a cheese Moon could hold itself up; every source in `citations.md`; the repository sorted into folders; polish; this README |
+| 20 Nov | The journal checked before it was collected; why the cheese density is 1.10 g/cm³ |
 
 Two numbers in the plans were wrong, and both were caught by re-checking before relying on
 them:

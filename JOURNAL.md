@@ -297,7 +297,7 @@ says how.*
 - **4.2:** the README was rewritten in the past tense, with every caveat collected into one
   "What the model does not do" section.
 
-### 20 November: the journal checked before it was collected
+### 20 November: the journal, and the cheese density
 
 - Before the course collected the journal, I checked that every session was on GitHub. All
   19 sessions up to 18 November were there, in both the raw and the readable form, including
@@ -305,9 +305,14 @@ says how.*
   worktree), which were copied in by hand earlier. The only thing missing was the end of the
   18 November session, because a session's last reply is written to its log after its last
   commit. It went in with this session.
+- **4.6, the cheese density.** I'd planned to write the paragraph on why 1.10 g/cm³ myself,
+  but I had Claude draft it for me to edit. It argues from what cheese is made of, and it
+  points out that the exact number matters less than it looks: anything from 0.64 to
+  1.54 g/cm³ gives the same two headline answers, and only the fitted resonance, whose
+  crossover is 1.12, is sensitive to it.
 
-The test suite grew from 94 at checkpoint 2 to 147. What's left is my paragraph on the
-cheese density, the video, the `v1.0` tag, a final journal check and submitting.
+The test suite grew from 94 at checkpoint 2 to 147. What's left is the video, the `v1.0`
+tag, a final journal check and submitting.
 
 ### What I'd add to section 4
 
@@ -348,4 +353,4 @@ Each row links to the readable copy. The `.jsonl` file with the same name in
 | 17 Nov | [`d6b6155c`](journal/readable/d6b6155c-ad83-480c-8fac-4e543264d56a.md) | An estimate of the work left |
 | 17 Nov | [`6702c3d5`](journal/readable/6702c3d5-b25a-4257-9617-ba4a42abd41f.md) | 3.2 the harbour's resonance; data and sources folders with MLA citations; an independent audit; CI on Python 3.10 and 3.14; the updated plan |
 | 18 Nov | [`24a9d5fe`](journal/readable/24a9d5fe-45c8-404e-883e-cb638457c7ea.md) | 3.3 datum, time zone and M2 phase; 4.1 could a cheese Moon hold itself up; `citations.md`; the repository sorted into folders; 4.3 polish; 4.2 the README in the past tense; section 5 of this journal |
-| 20 Nov | [`e85c856b`](journal/readable/e85c856b-3f99-4d07-a3d7-fd06538b8ab3.md) | Every session checked on GitHub before the journal was collected; this journal brought up to date |
+| 20 Nov | [`e85c856b`](journal/readable/e85c856b-3f99-4d07-a3d7-fd06538b8ab3.md) | Every session checked on GitHub before the journal was collected; this journal brought up to date; 4.6 why the cheese density is 1.10 g/cm³ |
