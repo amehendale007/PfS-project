@@ -1,7 +1,7 @@
 # Build journal
 
 **Atharv Mehendale — 02-120 Programming for Scientists, Fall 2026**
-**Checkpoint 2, written 7 November 2026. Section 5 and the sessions after checkpoint 2 in the table were added on 18 November and brought up to date on 20 November.**
+**Checkpoint 2, written 7 November 2026. Section 5 and the sessions after checkpoint 2 in the table were added on 18 November and brought up to date on 30 November.**
 
 This is the readable version of the project's history: what I set out to do, what got built
 each week, what broke, and what changed my mind along the way. The raw Claude Code session
@@ -217,9 +217,9 @@ held back even further.
 
 ---
 
-## 5. After checkpoint 2: 13 to 20 November
+## 5. After checkpoint 2: 13 to 30 November
 
-*Added on 18 November and brought up to date on 20 November. Sections 1–4 are kept as they
+*Added on 18 November and brought up to date on 30 November. Sections 1–4 are kept as they
 were written for checkpoint 2, so some of what they say turned out differently. This section
 says how.*
 
@@ -328,8 +328,34 @@ says how.*
   can on the sea floor. A solid cheese Moon has neither, so it compresses a little and
   stops. Only holes, like a Swiss cheese's, would be squeezed nearly shut.
 
-The test suite grew from 94 at checkpoint 2 to 147. What's left is recording the video, the
-`v1.0` tag, a final journal check and submitting.
+### 29 and 30 November: getting ready to record
+
+- **The live app was slow to load**, so I asked Claude to run it on my own machine. It
+  loaded in about a second and a half there, which showed the slowness wasn't in my code:
+  Streamlit Community Cloud puts an app to sleep when nobody has used it for a while, and the
+  next visitor waits while it starts up again. I decided to record the video from the local
+  copy, at `localhost:8501`, with the live app as the fallback.
+- **Checking the script against the brief.** I pasted the course's description of the final
+  app and video and asked what the video needed that the script didn't have. That added
+  three things: my name at the start, a sentence in beat 2 that says outright how I know the
+  answer is right, and the M2 timing check (130.5° against NOAA's 130.3°) in beat 4. The
+  brief also says the live app's link goes on the README's first line, so it moved above the
+  title. The brief said to link the video from "your website" too. The TA told me at office
+  hours that the README is enough, so the script says that now.
+- **The comparison view now plays as an animation.** The README's GIFs move, but the app's
+  comparison view was a still picture you scrub through by hand. A new **Play as an
+  animation** switch above it plays the first 15 days at an hour a frame. It's off when the
+  page opens, because each new Moon takes about 14 seconds to draw the first time. The
+  method that made the README's GIFs needed about 900 MB of memory, too much for the free
+  cloud server, so Claude wrote a leaner one that needs about 390 MB.
+- **What went wrong:** that push broke CI. The new test passed on my Mac in just under
+  3 seconds, but Streamlit's test harness gives up after 3 seconds, and the GitHub runner on
+  Python 3.10 was slower. The app itself was fine. The test now allows a minute, and CI is
+  green again. Before recording, I had Claude check that every session so far is on GitHub
+  and in the table below.
+
+The test suite grew from 94 at checkpoint 2 to 149. What's left is recording the video,
+putting its link in the README, the `v1.0` tag and submitting.
 
 ### What I'd add to section 4
 
@@ -372,3 +398,6 @@ Each row links to the readable copy. The `.jsonl` file with the same name in
 | 18 Nov | [`24a9d5fe`](journal/readable/24a9d5fe-45c8-404e-883e-cb638457c7ea.md) | 3.3 datum, time zone and M2 phase; 4.1 could a cheese Moon hold itself up; `citations.md`; the repository sorted into folders; 4.3 polish; 4.2 the README in the past tense; section 5 of this journal |
 | 20 Nov | [`e85c856b`](journal/readable/e85c856b-3f99-4d07-a3d7-fd06538b8ab3.md) | Every session checked on GitHub before the journal was collected; this journal brought up to date; 4.6 why the cheese density is 1.10 g/cm³; 5.1 the video script |
 | 20 Nov | [`66280334`](journal/readable/66280334-bfb1-4a45-92ce-729b2b079b6c.md) | Why a cheese Moon holds up under its own pressure: balanced forces (Newton's first law more than the third), and why an even squeeze doesn't crush |
+| 29 Nov | [`fb36ae28`](journal/readable/fb36ae28-7c19-4624-ad4f-cbabbda0b36d.md) | The plan for the last steps: record, then the video link, the `v1.0` tag and the journal check |
+| 29–30 Nov | [`b874c656`](journal/readable/b874c656-96ba-48e8-a444-e272cb9748a7.md) | The app run locally; the video script checked against the course's brief; the live link on the README's first line; how to record and upload; the comparison view as an animation |
+| 30 Nov | [`89ec32a7`](journal/readable/89ec32a7-4bff-40ef-aa10-b802d9a5d984.md) | Every session checked before recording; the CI failure from the animation's test fixed; this journal brought up to 30 November |

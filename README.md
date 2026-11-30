@@ -466,7 +466,7 @@ experiment.
 
 ## How it was built
 
-I built the project in Claude Code sessions between 30 October and 20 November 2026. Every
+I built the project in Claude Code sessions between 30 October and 30 November 2026. Every
 session's log is in `journal/`, collected automatically by the course's hook, and
 [JOURNAL.md](JOURNAL.md) is the readable account of the build. The work
 followed [plan_of_work.md](plan_of_work.md), written on 30 October, and, from 17 November,
@@ -482,6 +482,7 @@ everything would be finished by 30 November. Both plans are kept as they were wr
 | 17 Nov | The app deployed; the harbour's resonance fitted and tested; data and sources organised; the updated plan |
 | 18 Nov | Datum, time zone and M2's phase; whether a cheese Moon could hold itself up; every source in `citations.md`; the repository sorted into folders; polish; this README |
 | 20 Nov | The journal checked before it was collected; why the cheese density is 1.10 g/cm³; the [video script](docs/video_script.md) |
+| 29–30 Nov | The live app's link on this README's first line; the video script checked against the course's brief; the comparison view plays as an animation |
 
 Two numbers in the plans were wrong, and both were caught by re-checking before relying on
 them:
