@@ -10,7 +10,7 @@ shows, or one from the README.
 The course asks for a screen recording of **at most 5 minutes**, narrated in your own
 voice, that shows **your question** (beat 1), **your program answering it** (beats 3 to 5)
 and **how you know the answer is right** (beats 2 and 4). It must be linked from the README
-and from your website.
+(the TA confirmed on 30 November that the README is the only place it needs to go).
 
 | Time | Beat | On screen |
 |---|---|---|
@@ -151,7 +151,7 @@ trust them**. End on the app's title or the coast table.
   cut.
 - Upload it as an unlisted video (YouTube or Google Drive).
 - Send Claude the link. It goes in the README's top list and in the 1 December row of the
-  deliverables table, and then `v1.0` is tagged. Link it from your website too.
+  deliverables table, and then `v1.0` is tagged.
 
 ## If something goes wrong on the day
 
