@@ -1,10 +1,10 @@
 # Video script
 
-**For the demo video due on 1 December (plan task 5.1).** About 4½ minutes, recorded from
+**For the demo video due on 1 December (plan task 5.1).** About 4¾ minutes, recorded from
 the app running on your Mac (the same code as the
 [live app](https://pfs-project-4flf6ku9whjljgmn59vn2y.streamlit.app/)) with a voice-over.
 Each beat says what to do on screen and what to say. The spoken part is about 605 words,
-which takes about 4 minutes at a steady pace, plus pauses for the slider. Every number in it is one the app
+which takes about 4 minutes at a steady pace, plus pauses for the slider and the animation. Every number in it is one the app
 shows, or one from the README.
 
 The course asks for a screen recording of **at most 5 minutes**, narrated in your own
@@ -16,10 +16,10 @@ and **how you know the answer is right** (beats 2 and 4). It must be linked from
 |---|---|---|
 | 0:00–0:25 | [1. The question](#1-the-question-000025) | The app's title |
 | 0:25–1:15 | [2. The real Moon first](#2-the-real-moon-first-025115) | Rock selected: the readouts, then the tide over time |
-| 1:15–2:10 | [3. The cheese Moon](#3-the-cheese-moon-115210) | The density slider in stops; the orange flip and banner |
-| 2:10–3:15 | [4. The twist: the real coast](#4-the-twist-the-real-coast-210315) | "At the real coast": the plot and the table |
-| 3:15–3:50 | [5. Could it hold itself up?](#5-could-it-hold-itself-up-315350) | The line under the density slider |
-| 3:50–4:25 | [6. The limits, and the answer](#6-the-limits-and-the-answer-350425) | The "How far to trust them" box |
+| 1:15–2:25 | [3. The cheese Moon](#3-the-cheese-moon-115225) | The density slider in stops; the orange flip and banner; the animation |
+| 2:25–3:30 | [4. The twist: the real coast](#4-the-twist-the-real-coast-225330) | "At the real coast": the plot and the table |
+| 3:30–4:05 | [5. Could it hold itself up?](#5-could-it-hold-itself-up-330405) | The line under the density slider |
+| 4:05–4:40 | [6. The limits, and the answer](#6-the-limits-and-the-answer-405440) | The "How far to trust them" box |
 
 ---
 
@@ -29,14 +29,20 @@ and **how you know the answer is right** (beats 2 and 4). It must be linked from
   `streamlit run app.py`. It opens at <http://localhost:8501> and loads in about a second.
   The live app runs the same code, but if it has been asleep it can take a minute or more to
   wake up.
+- **Draw the animation once.** The app opens on cheese. Switch on **Play as an animation**,
+  wait about 15 seconds while it draws, then switch it off. The app keeps it, so in beat 3
+  it plays straight away. It keeps it only while the app is running: if you restart
+  `streamlit run app.py`, do this again.
 - **Set the sidebar:**
-  - Moon material: **rock (3.34 g/cm³)**. The app opens on cheese, so change this first.
+  - Moon material: **rock (3.34 g/cm³)**. The app opens on cheese, so change this after the
+    animation step above.
   - Latitude: leave it at **40.7°**, The Battery.
   - Time window: **30 days**, so the tide-over-time plot shows two spring tides and two
     neap tides.
   - Hours since new Moon: **0**.
-- **Fit the screen.** Make the browser full screen and zoom out (⌘−) until the six readouts
-  and the comparison view fit on screen together.
+- **Fit the screen.** Make the browser fill the screen by double-clicking its title bar, not
+  with the green full-screen button, which would hide the floating window with your face.
+  Then zoom out (⌘−) until the six readouts and the comparison view fit on screen together.
 - **Every change redraws the whole page, which takes a moment.** So in beat 3, drag the
   density in stops and let go at each one, rather than in one long drag. The stops also give
   the viewer time to see each number change.
@@ -70,11 +76,11 @@ shrinks twice across the 30 days. Then scroll back to the top.
 > The Moon pulls on the oceans 2.17 times harder than the Sun, and the published value is
 > about 2.2. The tide repeats every 12.42 hours, the Moon's main tide. Spring tides come
 > back every 14.77 days, which you can see here. And with no Moon at all, only the Sun's
-> 12-hour tide is left. All four checks pass, as part of 147 automated tests. That's how I
+> 12-hour tide is left. All four checks pass, as part of 149 automated tests. That's how I
 > know the answer is right: the cheese Moon changes only one input, the Moon's mass. So a
 > model that gets the real Moon right should get the cheese Moon right too.
 
-### 3. The cheese Moon (1:15–2:10)
+### 3. The cheese Moon (1:15–2:25)
 
 **On screen:** with the readouts in view, drag the **Moon density** slider and let go at
 each stop:
@@ -84,6 +90,11 @@ each stop:
    orange, and the orange "The Sun has taken over" banner appears.** Pause here.
 4. Choose **cheese (1.10 g/cm³)** in the Moon material menu, which lands exactly on 1.10.
    The ratio is 0.716.
+
+Scroll down to **The real Moon against yours** and switch on **Play as an animation**. Let
+it play for a few seconds while you talk: the Moons go round, the Earth spins, and the
+cheese Moon's bulge on the right stays smaller than the real Moon's. Switch it off before
+going on, because with it on, beat 5's switch to rock would set it drawing again.
 
 Then scroll to **Tide over time** and tick **Show lunar and solar parts separately**. The
 lower panel now shows the Moon's part of the tide smaller than the Sun's.
@@ -97,7 +108,7 @@ lower panel now shows the Moon's part of the tide smaller than the Sun's.
 > the tidal range falls to about half, and neap tides nearly vanish, because the Moon and
 > the Sun almost cancel out when they pull at right angles.
 
-### 4. The twist: the real coast (2:10–3:15)
+### 4. The twist: the real coast (2:25–3:30)
 
 **On screen:** scroll down to **At the real coast**. Point at the **M2** dot on the plot,
 then at the **S2** dot. (The app doesn't show the 130.5° timing; it's in the README, so just
@@ -116,7 +127,7 @@ tide **0.22 m**, Sun's tide **0.13 m**. Finish on the sentence underneath, at **
 > even though the range falls to 44% of today's. Here, the Sun only takes over below 0.64,
 > which is lighter than ice. Where you stand matters.
 
-### 5. Could it hold itself up? (3:15–3:50)
+### 5. Could it hold itself up? (3:30–4:05)
 
 **On screen:** scroll back to the top, and point at the line under the density slider: **0.51 GPa,
 7,300× what cheese can take**. Switch the material to **rock** to show **4.71 GPa, 18×
@@ -130,7 +141,7 @@ what rock can take**, then switch back to **cheese**.
 > half a gigapascal is about what food factories already use to pressure-treat cheese. It
 > comes out as cheese.
 
-### 6. The limits, and the answer (3:50–4:25)
+### 6. The limits, and the answer (4:05–4:40)
 
 **On screen:** scroll down and open **How the three rows are worked out, and how far to
 trust them**. End on the app's title or the coast table.

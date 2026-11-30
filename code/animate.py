@@ -7,6 +7,7 @@ the site being carried round by the Earth's spin. The Moon is drawn to scale in 
 but not in distance.
 
 build_figure() draws the animation, and both this script and app.py call it.
+render_gif() turns it into the GIF that the app plays.
 draw_time_series() draws the app's other figure: the tide against time for both
 Moons, optionally with the chosen Moon's tide split into its lunar and solar parts.
 draw_admittance() draws the third: how much New York Harbour amplifies each tide,
@@ -170,6 +171,59 @@ def build_figure(system_a, system_b, site, days, step=1.0, scale=None, fig=None)
         return ()
 
     return fig, update, t
+
+
+def render_gif(fig, update, frames, fps=20, dpi=75):
+    """Draw frames 0 to frames - 1 of build_figure's animation and return it as GIF bytes.
+
+    This is what the app plays. Each frame is cut down to 255 colours as soon as it
+    is drawn: the first frame's 255 commonest, so the white background, the ocean
+    and the land keep their exact colours, and each anti-aliased edge pixel takes
+    the nearest of them. The 256th palette slot stays free for Pillow to mark the
+    pixels that haven't changed since the last frame, which keeps the GIF about a
+    seventh of the size. PillowWriter, which main() uses, keeps every frame in full
+    colour until the end instead, which takes about 900 MB for 15 days. (Pillow's own
+    quantize, given this palette, matches colours only roughly and turns white grey.)
+    """
+    import io
+
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+    from PIL import Image
+
+    fig.set_dpi(dpi)
+    canvas = FigureCanvasAgg(fig)
+
+    def codes(i):
+        """Frame i's pixels, each one written as the number 0xRRGGBB."""
+        update(i)
+        canvas.draw()
+        rgb = np.asarray(canvas.buffer_rgba())[..., :3].astype(np.int32)
+        return (rgb[..., 0] << 16) | (rgb[..., 1] << 8) | rgb[..., 2]
+
+    def split(code):
+        return np.stack([code >> 16, (code >> 8) & 255, code & 255], axis=-1)
+
+    values, counts = np.unique(codes(0), return_counts=True)
+    colours = split(values[np.argsort(counts)[::-1][:255]])
+    lookup = np.full(1 << 24, -1, dtype=np.int16)     # 0xRRGGBB -> palette index, once found
+
+    def frame(i):
+        pixels = codes(i)
+        new = np.unique(pixels[lookup[pixels] < 0])
+        if new.size:
+            distance = ((split(new)[:, None, :] - colours[None, :, :]) ** 2).sum(axis=2)
+            lookup[new] = distance.argmin(axis=1)
+        image = Image.fromarray(lookup[pixels].astype(np.uint8))   # 8-bit grey ("L"), which ...
+        image.putpalette(colours.astype(np.uint8).tobytes())        # ... a palette makes "P"
+        return image
+
+    # Pillow takes the later frames one at a time from the generator, so only its own
+    # copies of them are ever held, not a second full set here.
+    gif = io.BytesIO()
+    frame(0).save(gif, format="GIF", save_all=True,
+                  append_images=(frame(i) for i in range(1, frames)),
+                  duration=round(1000 / fps), loop=0)
+    return gif.getvalue()
 
 
 def tide_limits(systems, latitude):

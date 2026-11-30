@@ -140,7 +140,7 @@ distance law. `main.py` then checked two of them against the simulated time seri
 An FFT of a year of modelled tide found its strongest cycle at 12.42 h, or at 12.00 h for
 the massless Moon, and a least-squares fit of M2 and S2 to the same series gave amplitudes
 in the ratio 2.17, the force ratio. So the time series really did contain what the theory
-said it should. The spring-neap cycle was checked analytically only. In all, 147 automated
+said it should. The spring-neap cycle was checked analytically only. In all, 149 automated
 tests check these results, and the rest of the project, on every push.
 
 ### Against the NOAA data
@@ -391,7 +391,7 @@ the top level where the tools that use them look for them.
 |---|---|
 | **Top level** | |
 | `README.md` | This page (GitHub shows it on the repository's front page). |
-| `app.py` | The Streamlit web app: the controls (with the pressure at the Moon's centre under the density slider), readout strip, comparison view, tide over time and the real-coast section. It stays here because Streamlit Community Cloud runs the live app from this path, and it imports the model from `code/`. |
+| `app.py` | The Streamlit web app: the controls (with the pressure at the Moon's centre under the density slider), readout strip, comparison view (a still to scrub through time, or an animation), tide over time and the real-coast section. It stays here because Streamlit Community Cloud runs the live app from this path, and it imports the model from `code/`. |
 | `requirements.txt` | Dependencies for pip, which Streamlit Community Cloud also installs from here. |
 | `LICENSE` | MIT. GitHub only detects a licence at the top level. |
 | `JOURNAL.md` | The readable build journal, written for checkpoint 2. |
@@ -405,7 +405,7 @@ the top level where the tools that use them look for them.
 | `code/analysis.py` | Measurements on a tide series: dominant period, spring and neap ranges, constituent fits, the app's readouts, each Moon's tide at the real coast, and M2's phase five ways. |
 | `code/main.py` | Runs the four checks, compares the materials, compares against the NOAA data, fits and tests the harbour's resonance, and compares when M2's high water comes. |
 | `code/animate.py` | Draws the animations and every figure the app shows. |
-| `code/tests/` | The pytest suite (147 tests): the model and its validation targets, the readouts, the resonance, the timing of high water, whether a cheese Moon holds itself up, the figures, and the app run through Streamlit's test harness. `conftest.py` lets the tests import the modules in `code/`. |
+| `code/tests/` | The pytest suite (149 tests): the model and its validation targets, the readouts, the resonance, the timing of high water, whether a cheese Moon holds itself up, the figures and the app's animation, and the app run through Streamlit's test harness. `conftest.py` lets the tests import the modules in `code/`. |
 | `code/conda/environment.yml` | A conda environment that installs `requirements.txt`. |
 | **`data/`** | Every data file the code reads (the NOAA water levels, predicted tide and harmonic constituents, and the Cartwright and Edden coefficients), with `data/raw/` holding the untouched NOAA downloads, the station's datums among them. [data/README.md](data/README.md) describes each file. |
 | **`docs/`** | |

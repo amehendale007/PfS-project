@@ -1,11 +1,14 @@
 """Tests for build_figure, the drawing code that animate.py and app.py share."""
+import io
+
 import numpy as np
 import pytest
 from matplotlib.figure import Figure
 from matplotlib.patches import Polygon
+from PIL import Image
 from pytest import approx
 
-from animate import FIGSIZE, build_figure, draw_time_series, fixed_scale, latitude_label
+from animate import FIGSIZE, build_figure, draw_time_series, fixed_scale, latitude_label, render_gif
 from objects import THE_BATTERY, Site, TideSystem
 
 REAL = TideSystem.with_moon("rock")
@@ -42,6 +45,17 @@ def test_latitude_label():
 def test_one_frame_per_hour():
     _, t = draw(days=3)
     assert len(t) == 72 and t[0] == 0 and t[-1] == 71
+
+
+def test_gif_plays_every_frame_on_a_white_background():
+    """The app's animation: one GIF frame per hour, looping, at 20 frames a second."""
+    fig, update, t = build_figure(REAL, TideSystem.with_moon("cheese"), THE_BATTERY, 1,
+                                  fig=Figure(figsize=FIGSIZE))
+    gif = Image.open(io.BytesIO(render_gif(fig, update, len(t))))
+    assert gif.format == "GIF" and gif.n_frames == len(t) == 24
+    assert gif.info["loop"] == 0 and gif.info["duration"] == 50
+    assert gif.size == (750, 540)                       # FIGSIZE at 75 dpi
+    assert gif.convert("RGB").getpixel((2, 2)) == (255, 255, 255)
 
 
 def test_readouts_give_the_tide_at_the_chosen_site():

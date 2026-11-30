@@ -13,7 +13,9 @@ Under the slider, one line (task 4.1) gives the pressure at the Moon's centre an
 how many times over that would crush its material.
 
 The comparison view (task 2.2) is animate.py's figure, real Moon on the left and
-the chosen one on the right, with a slider to scrub through time.
+the chosen one on the right, with a slider to scrub through time. A switch plays
+it instead as an animated GIF, an hour a frame like the README's, drawn by
+animate.render_gif and cached, since each one takes several seconds to draw.
 
 The time series (task 2.3) plots the tide against time for both Moons. Its
 checkbox adds a second panel that splits the chosen Moon's tide into its lunar
@@ -44,12 +46,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "code"))
 
 from analysis import at_the_coast, ranges, readouts  # noqa: E402
 from animate import (ADMITTANCE_FIGSIZE, FIGSIZE, PARTS_FIGSIZE, SERIES_FIGSIZE,  # noqa: E402
-                     build_figure, draw_admittance, draw_time_series, fixed_scale, latitude_label)
+                     build_figure, draw_admittance, draw_time_series, fixed_scale, latitude_label,
+                     render_gif)
 from objects import FIT_ON, MATERIALS, THE_BATTERY, Basin, HarmonicTable, Site, TideSystem  # noqa: E402
 
 CUSTOM = "custom"
 REAL = TideSystem.with_moon("rock")
 DOMINANT = "Dominant period"
+ANIMATED_DAYS = 15                  # the most the animation plays: one spring-neap cycle
 
 
 # The rows of the coast table, in at_the_coast()'s order, and how each reads in a sentence.
@@ -66,6 +70,19 @@ def the_battery():
     """NOAA's harmonic constants for The Battery, and the harbour's resonance fitted to them."""
     table = HarmonicTable.load()
     return table, Basin.at_the_battery(table)
+
+
+@st.cache_data(max_entries=8, show_spinner=False)
+def animation(moon, latitude, days):
+    """The comparison view as an animated GIF, an hour a frame for this many days.
+
+    moon is a material's name or a density, as TideSystem.with_moon takes it. The
+    scale is the same fixed one as the still view's.
+    """
+    site = Site(latitude_label(latitude), latitude, THE_BATTERY.longitude)
+    fig, update, t = build_figure(REAL, TideSystem.with_moon(moon), site, days, step=1.0,
+                                  scale=fixed_scale(REAL), fig=Figure(figsize=FIGSIZE))
+    return render_gif(fig, update, len(t))
 
 
 def hours(period):
@@ -171,7 +188,8 @@ material, density, latitude = (st.session_state.material, st.session_state.densi
                                st.session_state.latitude)
 
 # A named material keeps its own label and colour; a custom density gets made up ones.
-system = TideSystem.with_moon(material if material in MATERIALS else density)
+moon = material if material in MATERIALS else density
+system = TideSystem.with_moon(moon)
 squeeze_line.caption(squeeze(system.moon))
 site = Site(latitude_label(latitude), latitude, THE_BATTERY.longitude)
 mine, real = readouts(system, site), readouts(REAL, site)
@@ -200,14 +218,28 @@ if sun_leads:
                f"as with the real Moon.", icon=":material/wb_sunny:")
 
 st.header("The real Moon against yours")
-st.caption("Scrub through time with the **Hours since new Moon** slider in the sidebar.")
-# A plain Figure rather than pyplot (see build_figure), one frame per hour, and a
-# scale that stays fixed as the latitude changes, so a smaller bulge on screen is
-# always a smaller tide.
-fig, update, _ = build_figure(REAL, system, site, days, step=1.0, scale=fixed_scale(REAL),
-                              fig=Figure(figsize=FIGSIZE))
-update(hour)
-st.pyplot(fig)
+animated = st.toggle("Play as an animation", key="animate",
+                     help="Plays the view an hour a frame instead of one moment at a time. Each "
+                          "Moon and latitude takes a little while to draw the first time, so "
+                          "it's quickest to choose them first and then switch this on.")
+if animated:
+    shown = min(days, ANIMATED_DAYS)
+    with st.spinner(f"Drawing {shown * 24} frames, an hour each…"):
+        gif = animation(moon, latitude, shown)
+    st.image(gif, width="stretch")
+    window = f" of the {days}-day time window" if days > shown else ""
+    st.caption(f"The first {shown} days{window}, an hour a frame. The **Hours since new Moon** "
+               f"slider still moves the red line in the tide-over-time plot below.")
+else:
+    st.caption("Scrub through time with the **Hours since new Moon** slider in the sidebar, "
+               "or switch on **Play as an animation**.")
+    # A plain Figure rather than pyplot (see build_figure), one frame per hour, and a
+    # scale that stays fixed as the latitude changes, so a smaller bulge on screen is
+    # always a smaller tide.
+    fig, update, _ = build_figure(REAL, system, site, days, step=1.0, scale=fixed_scale(REAL),
+                                  fig=Figure(figsize=FIGSIZE))
+    update(hour)
+    st.pyplot(fig)
 
 st.header("Tide over time")
 parts = st.checkbox("Show lunar and solar parts separately", key="parts",

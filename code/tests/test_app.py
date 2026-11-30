@@ -174,6 +174,15 @@ def test_comparison_view_is_drawn():
     assert at.header[0].value == "The real Moon against yours"
 
 
+def test_comparison_view_can_play_as_an_animation():
+    at = run_app(days=2)
+    assert at.toggle(key="animate").value is False          # off, so the page loads fast
+    at.toggle(key="animate").set_value(True).run()
+    assert not at.exception
+    assert len(figures(at)) == 3                # the GIF takes the still figure's place
+    assert any(c.value.startswith("The first 2 days, an hour a frame.") for c in at.caption)
+
+
 def test_scrubber_covers_the_time_window_hour_by_hour():
     at = run_app()
     assert at.slider(key="hour").value == 0
