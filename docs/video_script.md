@@ -1,26 +1,34 @@
 # Video script
 
-**For the demo video due on 1 December (plan task 5.1).** About 4 minutes, recorded from
-the [live app](https://pfs-project-4flf6ku9whjljgmn59vn2y.streamlit.app/) with a voice-over.
-Each beat says what to do on screen and what to say. The spoken part is about 530 words,
-which takes about 3½ minutes at a steady pace, plus pauses for the slider. Every number in it is one the app
+**For the demo video due on 1 December (plan task 5.1).** About 4½ minutes, recorded from
+the app running on your Mac (the same code as the
+[live app](https://pfs-project-4flf6ku9whjljgmn59vn2y.streamlit.app/)) with a voice-over.
+Each beat says what to do on screen and what to say. The spoken part is about 605 words,
+which takes about 4 minutes at a steady pace, plus pauses for the slider. Every number in it is one the app
 shows, or one from the README.
+
+The course asks for a screen recording of **at most 5 minutes**, narrated in your own
+voice, that shows **your question** (beat 1), **your program answering it** (beats 3 to 5)
+and **how you know the answer is right** (beats 2 and 4). It must be linked from the README
+and from your website.
 
 | Time | Beat | On screen |
 |---|---|---|
-| 0:00–0:20 | [1. The question](#1-the-question-000020) | The app's title |
-| 0:20–0:55 | [2. The real Moon first](#2-the-real-moon-first-020055) | Rock selected: the readouts, then the tide over time |
-| 0:55–1:50 | [3. The cheese Moon](#3-the-cheese-moon-055150) | The density slider in stops; the orange flip and banner |
-| 1:50–2:45 | [4. The twist: the real coast](#4-the-twist-the-real-coast-150245) | "At the real coast": the plot and the table |
-| 2:45–3:20 | [5. Could it hold itself up?](#5-could-it-hold-itself-up-245320) | The line under the density slider |
-| 3:20–3:55 | [6. The limits, and the answer](#6-the-limits-and-the-answer-320355) | The "How far to trust them" box |
+| 0:00–0:25 | [1. The question](#1-the-question-000025) | The app's title |
+| 0:25–1:15 | [2. The real Moon first](#2-the-real-moon-first-025115) | Rock selected: the readouts, then the tide over time |
+| 1:15–2:10 | [3. The cheese Moon](#3-the-cheese-moon-115210) | The density slider in stops; the orange flip and banner |
+| 2:10–3:15 | [4. The twist: the real coast](#4-the-twist-the-real-coast-210315) | "At the real coast": the plot and the table |
+| 3:15–3:50 | [5. Could it hold itself up?](#5-could-it-hold-itself-up-315350) | The line under the density slider |
+| 3:50–4:25 | [6. The limits, and the answer](#6-the-limits-and-the-answer-350425) | The "How far to trust them" box |
 
 ---
 
 ## Before you record
 
-- **Wake the app.** Open the live URL a few minutes early. If it has been asleep, it shows a
-  button to wake it up, and it takes a minute or so to start.
+- **Start the app on your Mac.** In Terminal, go to the project folder and run
+  `streamlit run app.py`. It opens at <http://localhost:8501> and loads in about a second.
+  The live app runs the same code, but if it has been asleep it can take a minute or more to
+  wake up.
 - **Set the sidebar:**
   - Moon material: **rock (3.34 g/cm³)**. The app opens on cheese, so change this first.
   - Latitude: leave it at **40.7°**, The Battery.
@@ -42,16 +50,16 @@ shows, or one from the README.
 
 ## The script
 
-### 1. The question (0:00–0:20)
+### 1. The question (0:00–0:25)
 
 **On screen:** the top of the app, "What if the Moon were made of cheese?"
 
 **Say:**
-> My younger brother asked me what would happen if the Moon were made of cheese. It's a
+> I'm Atharv Mehendale, and this is my 02-120 project. My younger brother asked me what would happen if the Moon were made of cheese. It's a
 > better question than it sounds: tides depend on the Moon's *mass*, and a cheese Moon the
 > same size as ours would have only a third of it. So I built a simulator to find out.
 
-### 2. The real Moon first (0:20–0:55)
+### 2. The real Moon first (0:25–1:15)
 
 **On screen:** rock is selected. Point at **Lunar/solar tidal force ratio (2.174)**, then
 at **Dominant period (12.42 h)**. Scroll down to **Tide over time**: the tide swells and
@@ -62,9 +70,11 @@ shrinks twice across the 30 days. Then scroll back to the top.
 > The Moon pulls on the oceans 2.17 times harder than the Sun, and the published value is
 > about 2.2. The tide repeats every 12.42 hours, the Moon's main tide. Spring tides come
 > back every 14.77 days, which you can see here. And with no Moon at all, only the Sun's
-> 12-hour tide is left. All four checks pass, as part of 147 automated tests.
+> 12-hour tide is left. All four checks pass, as part of 147 automated tests. That's how I
+> know the answer is right: the cheese Moon changes only one input, the Moon's mass. So a
+> model that gets the real Moon right should get the cheese Moon right too.
 
-### 3. The cheese Moon (0:55–1:50)
+### 3. The cheese Moon (1:15–2:10)
 
 **On screen:** with the readouts in view, drag the **Moon density** slider and let go at
 each stop:
@@ -87,15 +97,18 @@ lower panel now shows the Moon's part of the tide smaller than the Sun's.
 > the tidal range falls to about half, and neap tides nearly vanish, because the Moon and
 > the Sun almost cancel out when they pull at right angles.
 
-### 4. The twist: the real coast (1:50–2:45)
+### 4. The twist: the real coast (2:10–3:15)
 
 **On screen:** scroll down to **At the real coast**. Point at the **M2** dot on the plot,
-then at the **S2** dot. Move to the table and point at the **NOAA measured** row: Moon's
+then at the **S2** dot. (The app doesn't show the 130.5° timing; it's in the README, so just
+say it while the plot is on screen.) Move to the table and point at the **NOAA measured** row: Moon's
 tide **0.22 m**, Sun's tide **0.13 m**. Finish on the sentence underneath, at **0.64 g/cm³**.
 
 **Say:**
 > But that's the equilibrium tide, for an ocean covering the whole Earth. Against a full
-> year of NOAA data at The Battery, the real tide is about four times bigger. New York
+> year of NOAA data at The Battery, the real tide is about four times bigger. My analysis of
+> that data even reproduces the timing NOAA publishes for the Moon's tide here: 130.5 degrees
+> against their 130.3. So the data handling is right, and the gap is real. New York
 > Harbour resonates, and it boosts the Moon's main tide almost five times but the Sun's only
 > about twice. So I took NOAA's measured tides, scaled the Moon's by the cheese Moon's mass,
 > and kept the Sun's. The cheese Moon's tide comes out at 0.22 metres, and the Sun's at
@@ -103,7 +116,7 @@ tide **0.22 m**, Sun's tide **0.13 m**. Finish on the sentence underneath, at **
 > even though the range falls to 44% of today's. Here, the Sun only takes over below 0.64,
 > which is lighter than ice. Where you stand matters.
 
-### 5. Could it hold itself up? (2:45–3:20)
+### 5. Could it hold itself up? (3:15–3:50)
 
 **On screen:** scroll back to the top, and point at the line under the density slider: **0.51 GPa,
 7,300× what cheese can take**. Switch the material to **rock** to show **4.71 GPa, 18×
@@ -117,7 +130,7 @@ what rock can take**, then switch back to **cheese**.
 > half a gigapascal is about what food factories already use to pressure-treat cheese. It
 > comes out as cheese.
 
-### 6. The limits, and the answer (3:20–3:55)
+### 6. The limits, and the answer (3:50–4:25)
 
 **On screen:** scroll down and open **How the three rows are worked out, and how far to
 trust them**. End on the app's title or the coast table.
@@ -133,16 +146,18 @@ trust them**. End on the app's title or the coast table.
 
 ## After recording
 
-- Watch it through once. If one beat goes wrong, re-record the whole thing. There's time
-  until 28 November.
-- Upload it wherever the course asks, or as an unlisted video.
+- Watch it through once, and check it is **under 5 minutes**. If one beat goes wrong,
+  re-record the whole thing. If a take runs long, the 130.5° line in beat 4 is the one to
+  cut.
+- Upload it as an unlisted video (YouTube or Google Drive).
 - Send Claude the link. It goes in the README's top list and in the 1 December row of the
-  deliverables table, and then `v1.0` is tagged.
+  deliverables table, and then `v1.0` is tagged. Link it from your website too.
 
 ## If something goes wrong on the day
 
-- **The app won't wake, or the network is down:** run the same app locally with
-  `streamlit run app.py` from the repository folder.
+- **The local app won't start:** use the live app instead. Open it a few minutes early,
+  because if it has been asleep it shows a button to wake it up and takes a minute or more
+  to start.
 - **You lose your place:** the numbers to expect are below.
 
 ## Numbers you'll see

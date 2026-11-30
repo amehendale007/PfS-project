@@ -1,3 +1,5 @@
+**Live app:** <https://pfs-project-4flf6ku9whjljgmn59vn2y.streamlit.app/>
+
 # What would happen to Earth's tides if the Moon were made of cheese?
 
 **Atharv Mehendale — 02-120 Programming for Scientists, Fall 2026**
