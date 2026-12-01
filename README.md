@@ -411,7 +411,7 @@ the top level where the tools that use them look for them.
 | **`docs/`** | |
 | `docs/proposal.md` | The original one-page proposal. |
 | `docs/ANIMATIONS.md` | The rendered animations, with a legend for how to read them. |
-| `docs/video_script.md` | The script for the demo video: what to show in the app and what to say, beat by beat. |
+| `docs/video_script.md` | The script for the demo video: what to show in the app and what to say, beat by beat, then the science behind it and questions to expect. |
 | `docs/figures/` | Generated plots and animations. |
 | `docs/sources/` | [Works cited](docs/sources/works_cited.md) in MLA style, with what each source is used for, and [citations.md](docs/sources/citations.md): every source, tool and reference used in the project, in MLA style and Times New Roman 12. |
 

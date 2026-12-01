@@ -353,6 +353,19 @@ says how.*
   Python 3.10 was slower. The app itself was fine. The test now allows a minute, and CI is
   green again. Before recording, I had Claude check that every session so far is on GitHub
   and in the table below.
+- **A practice run, and a clearer beat 4.** After a practice recording, I asked Claude to
+  explain beat 4 again, along with spring and neap tides and how the harbour can shape the
+  tide while the Moon still sets its timing. What made it click was a swing. It goes highest
+  when it's pushed near its own rhythm, and the harbour's rhythm is about 13½ hours, so the
+  Moon's 12.42-hour tide is boosted almost five times and the Sun's 12-hour one only about
+  twice. But a pushed swing moves at the rhythm of the pushes, not its own, so the harbour
+  changes how big the tides are and how late they come, never how often. Beat 4 now says
+  that. The script also has a new section, "The science behind it", with questions I might be
+  asked in the assessment. It was cut back to about 625 spoken words to stay under five
+  minutes, and every number in it was checked against the code again. One number from the
+  chat changed on the way: simulating the two tides showed that high water strays from the
+  Moon's schedule by up to about 24 minutes today and about 1¼ hours with a cheese Moon, a
+  little more than the quick formula had given.
 
 The test suite grew from 94 at checkpoint 2 to 149. What's left is recording the video,
 putting its link in the README, the `v1.0` tag and submitting.
@@ -400,4 +413,4 @@ Each row links to the readable copy. The `.jsonl` file with the same name in
 | 20 Nov | [`66280334`](journal/readable/66280334-bfb1-4a45-92ce-729b2b079b6c.md) | Why a cheese Moon holds up under its own pressure: balanced forces (Newton's first law more than the third), and why an even squeeze doesn't crush |
 | 29 Nov | [`fb36ae28`](journal/readable/fb36ae28-7c19-4624-ad4f-cbabbda0b36d.md) | The plan for the last steps: record, then the video link, the `v1.0` tag and the journal check |
 | 29–30 Nov | [`b874c656`](journal/readable/b874c656-96ba-48e8-a444-e272cb9748a7.md) | The app run locally; the video script checked against the course's brief; the live link on the README's first line; how to record and upload; the comparison view as an animation |
-| 30 Nov | [`89ec32a7`](journal/readable/89ec32a7-4bff-40ef-aa10-b802d9a5d984.md) | Every session checked before recording; the CI failure from the animation's test fixed; this journal brought up to 30 November |
+| 30 Nov | [`89ec32a7`](journal/readable/89ec32a7-4bff-40ef-aa10-b802d9a5d984.md) | Every session checked before recording; the CI failure from the animation's test fixed; this journal brought up to 30 November; how to record; spring and neap tides and the harbour's resonance explained; beat 4 of the video script rewritten, with the science behind it |
