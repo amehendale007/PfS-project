@@ -14,8 +14,7 @@ NOAA water-level data.
 
 ![Rock Moon against a cheese Moon](docs/figures/tide_cheese.gif)
 
-<!-- 5.3: replace "link to come" with the video link once it is recorded. -->
-- **Video demo** — link to come
+- **Video demo** — <https://youtu.be/P1VI8lhgzXo>
 - **Live web app** — <https://pfs-project-4flf6ku9whjljgmn59vn2y.streamlit.app/>
 - **More animations** — [docs/ANIMATIONS.md](docs/ANIMATIONS.md)
 - **Original proposal** — [docs/proposal.md](docs/proposal.md)
@@ -482,7 +481,7 @@ everything would be finished by 30 November. Both plans are kept as they were wr
 | 17 Nov | The app deployed; the harbour's resonance fitted and tested; data and sources organised; the updated plan |
 | 18 Nov | Datum, time zone and M2's phase; whether a cheese Moon could hold itself up; every source in `citations.md`; the repository sorted into folders; polish; this README |
 | 20 Nov | The journal checked before it was collected; why the cheese density is 1.10 g/cm³; the [video script](docs/video_script.md) |
-| 29–30 Nov | The live app's link on this README's first line; the video script checked against the course's brief; the comparison view plays as an animation |
+| 29–30 Nov | The live app's link on this README's first line; the video script checked against the course's brief; the comparison view plays as an animation; the [video demo](https://youtu.be/P1VI8lhgzXo) recorded |
 
 Two numbers in the plans were wrong, and both were caught by re-checking before relying on
 them:
@@ -503,5 +502,5 @@ them:
 | Nov 4–13 | TA check-in | Done |
 | Nov 10 | Journal checkpoint 2 | Submitted — [JOURNAL.md](JOURNAL.md) |
 | Nov 20 | First version of the app live on the web | Done on 17 Nov — [live on Streamlit Community Cloud](https://pfs-project-4flf6ku9whjljgmn59vn2y.streamlit.app/) |
-| Dec 1 | Demo day: final app, code and video due | App and code done; video link to come |
+| Dec 1 | Demo day: final app, code and video due | Done on 30 Nov — [video demo](https://youtu.be/P1VI8lhgzXo); app and code done |
 | Dec 3 | Project assessment, in class | — |

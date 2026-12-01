@@ -367,8 +367,10 @@ says how.*
   Moon's schedule by up to about 24 minutes today and about 1¼ hours with a cheese Moon, a
   little more than the quick formula had given.
 
-The test suite grew from 94 at checkpoint 2 to 149. What's left is recording the video,
-putting its link in the README, the `v1.0` tag and submitting.
+The test suite grew from 94 at checkpoint 2 to 149. I recorded the video on 30 November
+([youtu.be/P1VI8lhgzXo](https://youtu.be/P1VI8lhgzXo)). It's linked from the README, and the
+repository is tagged `v1.0`. What's left is submitting, the demo on 1 December and the
+assessment on 3 December.
 
 ### What I'd add to section 4
 
@@ -413,4 +415,4 @@ Each row links to the readable copy. The `.jsonl` file with the same name in
 | 20 Nov | [`66280334`](journal/readable/66280334-bfb1-4a45-92ce-729b2b079b6c.md) | Why a cheese Moon holds up under its own pressure: balanced forces (Newton's first law more than the third), and why an even squeeze doesn't crush |
 | 29 Nov | [`fb36ae28`](journal/readable/fb36ae28-7c19-4624-ad4f-cbabbda0b36d.md) | The plan for the last steps: record, then the video link, the `v1.0` tag and the journal check |
 | 29–30 Nov | [`b874c656`](journal/readable/b874c656-96ba-48e8-a444-e272cb9748a7.md) | The app run locally; the video script checked against the course's brief; the live link on the README's first line; how to record and upload; the comparison view as an animation |
-| 30 Nov | [`89ec32a7`](journal/readable/89ec32a7-4bff-40ef-aa10-b802d9a5d984.md) | Every session checked before recording; the CI failure from the animation's test fixed; this journal brought up to 30 November; how to record; spring and neap tides and the harbour's resonance explained; beat 4 of the video script rewritten, with the science behind it |
+| 30 Nov | [`89ec32a7`](journal/readable/89ec32a7-4bff-40ef-aa10-b802d9a5d984.md) | Every session checked before recording; the CI failure from the animation's test fixed; this journal brought up to 30 November; how to record; spring and neap tides and the harbour's resonance explained; beat 4 of the video script rewritten, with the science behind it; the video recorded and linked; `v1.0` |

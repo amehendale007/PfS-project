@@ -1,5 +1,7 @@
 # Video script
 
+**Recorded on 30 November 2026:** <https://youtu.be/P1VI8lhgzXo>
+
 **For the demo video due on 1 December (plan task 5.1).** About 4¾ minutes, recorded from
 the app running on your Mac (the same code as the
 [live app](https://pfs-project-4flf6ku9whjljgmn59vn2y.streamlit.app/)) with a voice-over.
